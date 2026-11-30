@@ -1,6 +1,9 @@
-@props(['title' => null, 'subtitle' => null, 'innerClass' => ''])
+@props(['title' => null, 'subtitle' => null, 'innerClass' => '', 'interactive' => false])
 
-<div {{ $attributes->class('flex flex-col items-start justify-between border divide-y rounded-lg divide-gray-200 dark:divide-gray-600 bg-gray-100 dark:bg-zinc-900') }}>
+<div {{ $attributes->class([
+    'flex flex-col items-start justify-between rounded-xl border border-gray-200 dark:border-zinc-700 divide-y divide-gray-200 dark:divide-zinc-700 bg-white dark:bg-zinc-800 shadow-sm',
+    'transition-[translate,box-shadow,border-color] duration-250 ease-out hover:-translate-y-[3px] hover:shadow-xl hover:border-gray-300 dark:hover:border-zinc-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0' => $interactive,
+]) }}>
     @if ($title || isset($header))
         <div class="flex items-center p-2 px-3 w-full">
             @if ($title)

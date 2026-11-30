@@ -15,8 +15,13 @@
 
 <div
     role="{{ $variant === 'error' ? 'alert' : 'status' }}"
-    @if ($dismissible) x-data="{ visible: true }" x-show="visible" x-transition.opacity @endif
-    {{ $attributes->class(['flex items-start gap-3 rounded-md border px-3 py-2 text-sm', $variantClasses]) }}
+    @if ($dismissible)
+        x-data="{ visible: true }" x-show="visible"
+        x-transition:leave="transition duration-[220ms] ease-out motion-reduce:transition-none"
+        x-transition:leave-start="opacity-100 translate-x-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-x-4 scale-[.98]"
+    @endif
+    {{ $attributes->class(['flex items-start gap-3 rounded-[10px] border px-3.5 py-3 text-sm motion-safe:animate-ui-fade-down', $variantClasses]) }}
 >
     <x-dynamic-component :component="'lucide-'.$icon" class="size-5 shrink-0 mt-px" />
 
@@ -29,7 +34,7 @@
 
     @if ($dismissible)
         <button type="button" @click="visible = false" aria-label="{{ __('ui::ui.close') }}"
-            class="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 cursor-pointer">
+            class="-my-1 -mr-1.5 grid size-7 shrink-0 place-items-center rounded-[7px] opacity-70 hover:opacity-100 hover:bg-current/12 active:scale-[.88] transition-[opacity,background-color,transform] duration-150 motion-reduce:transition-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-current">
             <x-lucide-x class="size-4" />
         </button>
     @endif

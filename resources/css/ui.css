@@ -1,12 +1,224 @@
+@theme {
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+    --animate-ui-shake: ui-shake .42s cubic-bezier(.36, .07, .19, .97);
+    --animate-ui-fade-up: ui-fade-up .35s var(--ease-out) backwards;
+    --animate-ui-fade-down: ui-fade-down .35s var(--ease-out) backwards;
+    --animate-ui-error-in: ui-error-in .25s var(--ease-out) backwards;
+    --animate-ui-toast-in: ui-toast-in .45s var(--ease-spring) backwards;
+    --animate-ui-indeterminate: ui-indeterminate 1.4s var(--ease-out) infinite;
+
+    @keyframes ui-shake {
+        10%, 90% { transform: translateX(-1px); }
+        20%, 80% { transform: translateX(3px); }
+        30%, 50%, 70% { transform: translateX(-5px); }
+        40%, 60% { transform: translateX(5px); }
+    }
+
+    @keyframes ui-fade-up {
+        from { opacity: 0; transform: translateY(6px); }
+    }
+
+    @keyframes ui-fade-down {
+        from { opacity: 0; transform: translateY(-6px); }
+    }
+
+    @keyframes ui-error-in {
+        from { opacity: 0; transform: translateY(4px); }
+    }
+
+    @keyframes ui-toast-in {
+        from { opacity: 0; transform: translateY(16px) scale(.96); }
+    }
+
+    @keyframes ui-indeterminate {
+        from { left: -40%; }
+        to { left: 100%; }
+    }
+}
+
+@keyframes ui-ripple {
+    to { transform: scale(32); opacity: 0; }
+}
+
+@keyframes ui-shimmer {
+    to { transform: translateX(100%); }
+}
+
+@keyframes ui-toast-bar {
+    to { transform: scaleX(0); }
+}
+
 @layer components {
     /* Shared structural classes for all <x-ui::button> elements */
     .btn-base {
-        @apply text-sm cursor-pointer flex flex-row flex-wrap gap-1 items-center justify-center px-3 py-2 rounded-md transition-colors border;
+        @apply relative isolate overflow-hidden flex flex-row items-center justify-center gap-1.5 min-h-10 px-4 rounded-lg border border-transparent text-sm font-medium cursor-pointer select-none
+            shadow-sm inset-shadow-[0_1px_0_rgb(255_255_255/.16)]
+            transition-[transform,box-shadow,background-color,border-color,color] duration-180 ease-out
+            not-disabled:hover:-translate-y-px not-disabled:hover:shadow-md
+            not-disabled:active:translate-y-0 not-disabled:active:scale-[.96] not-disabled:active:shadow-sm active:duration-70
+            outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-800
+            motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100;
+    }
+
+    .ui-ripple {
+        position: absolute;
+        z-index: -1;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        border-radius: 9999px;
+        background: currentColor;
+        opacity: .3;
+        pointer-events: none;
+        animation: ui-ripple .65s var(--ease-out) forwards;
+    }
+
+    .ui-btn-spinner {
+        display: none;
+    }
+
+    .btn-base[data-loading] > .ui-btn-spinner,
+    form[data-loading] .btn-base[type="submit"] > .ui-btn-spinner {
+        display: inline-block;
+    }
+
+    .btn-base[data-loading] > .ui-btn-spinner-replace + svg,
+    form[data-loading] .btn-base[type="submit"] > .ui-btn-spinner-replace + svg {
+        display: none;
+    }
+
+    .ui-control {
+        @apply block w-full rounded-lg border border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 px-3 text-gray-900 dark:text-white outline-none
+            inset-shadow-[0_1px_2px_rgb(15_23_42/.05)]
+            placeholder:text-gray-500 dark:placeholder:text-zinc-400
+            transition-[border-color,box-shadow,background-color] duration-200 ease-out
+            hover:border-gray-500 dark:hover:border-zinc-500
+            focus:border-blue-500 focus:ring-4 focus:ring-blue-500/40 dark:hover:focus:border-blue-500 hover:focus:border-blue-500
+            disabled:opacity-60 disabled:cursor-not-allowed
+            motion-reduce:transition-none;
+    }
+
+    .ui-control[aria-invalid="true"],
+    .ui-control[aria-invalid="true"]:hover,
+    [data-ui-field]:has(> [data-ui-error]) .ui-control,
+    [data-ui-field]:has(> [data-ui-error]) .ui-control:hover {
+        border-color: var(--color-red-500);
+    }
+
+    .ui-control[aria-invalid="true"]:focus,
+    [data-ui-field]:has(> [data-ui-error]) .ui-control:focus {
+        --tw-ring-color: color-mix(in oklab, var(--color-red-500) 30%, transparent);
+    }
+
+    .ui-checkbox {
+        @apply relative inline-grid shrink-0 place-items-center;
+    }
+
+    .ui-checkbox-box {
+        @apply grid size-5 place-items-center rounded-md border-[1.5px] border-gray-500 dark:border-zinc-500 bg-white dark:bg-zinc-800 cursor-pointer
+            transition-[background-color,border-color,transform,box-shadow] duration-180 ease-spring
+            motion-reduce:transition-none;
+    }
+
+    .ui-checkbox-box svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ui-checkbox-box path {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+        transition: stroke-dashoffset .28s var(--ease-out) .04s;
+    }
+
+    .ui-checkbox input:checked + .ui-checkbox-box {
+        @apply border-blue-600 bg-blue-600;
+    }
+
+    .ui-checkbox input:checked + .ui-checkbox-box path {
+        stroke-dashoffset: 0;
+    }
+
+    label:active .ui-checkbox input:not(:disabled) + .ui-checkbox-box {
+        transform: scale(.88);
+    }
+
+    .ui-checkbox input:focus-visible + .ui-checkbox-box {
+        @apply ring-4 ring-blue-500/40;
+    }
+
+    .ui-checkbox input:disabled + .ui-checkbox-box {
+        @apply opacity-50 cursor-not-allowed;
+    }
+
+    .ui-toggle-track {
+        @apply relative block h-[26px] w-[46px] shrink-0 rounded-full bg-gray-300 dark:bg-zinc-700 cursor-pointer
+            inset-ring inset-ring-gray-500 dark:inset-ring-zinc-500
+            transition-[background-color,box-shadow] duration-250 ease-out
+            motion-reduce:transition-none;
+    }
+
+    .ui-toggle-knob {
+        @apply pointer-events-none absolute top-[3px] left-[3px] h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/.25),0_1px_1px_rgb(0_0_0/.1)]
+            transition-[transform,width] duration-350 ease-spring
+            motion-reduce:transition-none;
+    }
+
+    .ui-toggle input:checked + .ui-toggle-track {
+        @apply bg-blue-600 inset-ring-blue-600;
+    }
+
+    .ui-toggle input:checked + .ui-toggle-track .ui-toggle-knob {
+        transform: translateX(20px);
+    }
+
+    label:active .ui-toggle input:not(:disabled) + .ui-toggle-track .ui-toggle-knob {
+        width: 25px;
+    }
+
+    label:active .ui-toggle input:checked:not(:disabled) + .ui-toggle-track .ui-toggle-knob {
+        transform: translateX(15px);
+    }
+
+    .ui-toggle input:focus-visible + .ui-toggle-track {
+        @apply ring-4 ring-blue-500/40;
+    }
+
+    .ui-toggle input:disabled + .ui-toggle-track {
+        @apply opacity-50 cursor-not-allowed;
+    }
+
+    .ui-skeleton {
+        @apply relative block h-4 w-full overflow-hidden rounded-lg bg-gray-200 dark:bg-zinc-700;
+    }
+
+    .ui-skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent);
+        animation: ui-shimmer 1.4s infinite;
+    }
+
+    @variant dark {
+        .ui-skeleton::after {
+            background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent);
+        }
     }
 
     /* Badge / pill utilities for status and category labels */
     .badge {
-        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+        @apply inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-medium
+            transition-transform duration-200 ease-spring hover:-translate-y-px
+            motion-reduce:transition-none motion-reduce:hover:translate-y-0;
     }
 
     .badge-blue {
@@ -22,7 +234,7 @@
     }
 
     .badge-gray {
-        @apply bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-gray-300 border border-gray-300 dark:border-gray-600;
+        @apply bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-gray-300 border border-gray-300 dark:border-zinc-700;
     }
 
     .badge-red {
@@ -50,5 +262,30 @@
     .animate-up {
         opacity: 1;
         transform: none;
+    }
+
+    .ui-ripple {
+        display: none;
+    }
+
+    .ui-skeleton::after {
+        animation: none;
+        display: none;
+    }
+
+    .ui-checkbox-box path {
+        transition: none;
+    }
+
+    label:active .ui-checkbox input + .ui-checkbox-box {
+        transform: none;
+    }
+
+    label:active .ui-toggle input + .ui-toggle-track .ui-toggle-knob {
+        width: 20px;
+    }
+
+    label:active .ui-toggle input:checked + .ui-toggle-track .ui-toggle-knob {
+        transform: translateX(20px);
     }
 }

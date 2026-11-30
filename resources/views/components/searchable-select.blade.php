@@ -97,24 +97,24 @@
             @keydown.arrow-down.prevent="openDropdown()"
             :aria-expanded="open"
             aria-haspopup="listbox"
-            class="p-2 w-full border rounded-md text-left flex items-center justify-between bg-white dark:bg-zinc-900 text-black dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none cursor-pointer"
+            class="ui-control h-[42px] text-left flex items-center justify-between cursor-pointer"
         >
             <span x-text="selectedLabel" class="truncate text-sm"></span>
-            <x-lucide-chevrons-up-down class="size-4 shrink-0 ml-2 text-gray-400" />
+            <x-lucide-chevrons-up-down class="size-4 shrink-0 ml-2 text-gray-500 dark:text-zinc-400" />
         </button>
 
         <div
             x-show="open"
             x-anchor.bottom-start.fixed="$refs.trigger"
-            x-transition:enter="transition ease-out duration-100"
-            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"
+            x-transition:enter-start="opacity-0 -translate-y-1 scale-[.98]"
             x-transition:enter-end="opacity-100 scale-100"
             :style="{ width: panelWidth + 'px' }"
             @resize.window="if (open) panelWidth = $refs.trigger.offsetWidth"
-            class="z-200 bg-white dark:bg-zinc-800 border rounded-md shadow-lg"
+            class="z-200 overflow-hidden bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl"
             style="display: none;"
         >
-            <div class="p-2 border-b">
+            <div class="p-2 border-b border-gray-200 dark:border-zinc-700">
                 <input
                     x-model="search"
                     x-ref="searchInput"
@@ -125,7 +125,7 @@
                     @keydown.tab="close()"
                     type="text"
                     placeholder="{{ $placeholder }}"
-                    class="w-full p-2 border rounded text-sm dark:bg-zinc-900 dark:text-white outline-none focus:border-blue-500"
+                    class="ui-control h-9 text-sm"
                 >
             </div>
             <div x-ref="list" role="listbox" class="max-h-48 overflow-y-auto">
@@ -138,7 +138,7 @@
                         @click="select(@js($option['value']))"
                         @mouseenter="activeValue = @js($option['value'])"
                         :class="{ 'bg-gray-100 dark:bg-zinc-700': activeValue === @js($option['value']) }"
-                        class="px-3 py-2 cursor-pointer text-sm text-black dark:text-white"
+                        class="px-3 py-2 cursor-pointer text-sm text-black dark:text-white transition-colors duration-100 aria-selected:font-medium"
                     >{{ $option['label'] }}</div>
                 @endforeach
                 <div x-show="! hasMatches" class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">

@@ -1,7 +1,8 @@
 @php
     $pageName = $paginator->getPageName();
-    $linkClasses = 'btn-base bg-gray-100 dark:bg-zinc-900 hover:bg-gray-200 dark:hover:bg-zinc-950';
-    $disabledClasses = 'btn-base bg-gray-100 dark:bg-zinc-900 opacity-50 cursor-not-allowed';
+    $linkClasses = 'btn-base bg-white dark:bg-zinc-800 border-gray-300 dark:border-zinc-600 hover:bg-gray-50 dark:hover:bg-zinc-900';
+    $disabledClasses = 'btn-base bg-white dark:bg-zinc-800 border-gray-300 dark:border-zinc-600 opacity-50 cursor-not-allowed hover:translate-y-0 hover:shadow-sm active:scale-100';
+    $groupClasses = 'hover:translate-y-0 focus-visible:z-10 -ml-px first:ml-0';
 @endphp
 
 <div>
@@ -32,19 +33,19 @@
             </div>
 
             <div class="sm:flex justify-between items-center hidden">
-                <div class="text-md leading-5">
+                <div class="text-sm leading-5 text-gray-600 dark:text-gray-400">
                     {{ __('ui::ui.showing') }} <b>{{ $paginator->firstItem() }}</b> {{ __('ui::ui.to') }} <b>{{ $paginator->lastItem() }}</b>
                     {{ __('ui::ui.of') }} <b>{{ $paginator->total() }}</b> {{ __('ui::ui.results') }}
                 </div>
 
                 <div class="flex">
                     @if ($paginator->onFirstPage())
-                        <span class="{{ $disabledClasses }} rounded-r-none" aria-disabled="true" aria-label="{{ __('ui::ui.previous') }}">
+                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-r-none" aria-disabled="true" aria-label="{{ __('ui::ui.previous') }}">
                             <x-lucide-arrow-left class="size-5" />
                         </span>
                     @else
                         <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('ui::ui.previous') }}"
-                            class="{{ $linkClasses }} rounded-r-none"
+                            class="{{ $linkClasses }} {{ $groupClasses }} rounded-r-none"
                             wire:click.prevent="previousPage('{{ $pageName }}')">
                             <x-lucide-arrow-left class="size-5" />
                         </a>
@@ -52,17 +53,17 @@
 
                     @foreach ($elements as $element)
                         @if (is_string($element))
-                            <span class="{{ $disabledClasses }} rounded-none cursor-default" aria-disabled="true">{{ $element }}</span>
+                            <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-none cursor-default" aria-disabled="true">{{ $element }}</span>
                         @endif
 
                         @if (is_array($element))
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page"
-                                        class="btn-base rounded-none font-bold bg-blue-500 dark:bg-blue-700 text-white cursor-default"
+                                        class="btn-base {{ $groupClasses }} relative z-10 rounded-none font-semibold bg-blue-600 border-blue-600 text-white cursor-default hover:shadow-sm"
                                         wire:key="paginator-{{ $pageName }}-page-{{ $page }}">{{ $page }}</span>
                                 @else
-                                    <a href="{{ $url }}" class="{{ $linkClasses }} rounded-none"
+                                    <a href="{{ $url }}" class="{{ $linkClasses }} {{ $groupClasses }} rounded-none"
                                         wire:key="paginator-{{ $pageName }}-page-{{ $page }}"
                                         wire:click.prevent="gotoPage({{ $page }}, '{{ $pageName }}')">{{ $page }}</a>
                                 @endif
@@ -72,12 +73,12 @@
 
                     @if ($paginator->hasMorePages())
                         <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('ui::ui.next') }}"
-                            class="{{ $linkClasses }} rounded-l-none"
+                            class="{{ $linkClasses }} {{ $groupClasses }} rounded-l-none"
                             wire:click.prevent="nextPage('{{ $pageName }}')">
                             <x-lucide-arrow-right class="size-5" />
                         </a>
                     @else
-                        <span class="{{ $disabledClasses }} rounded-l-none" aria-disabled="true" aria-label="{{ __('ui::ui.next') }}">
+                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-l-none" aria-disabled="true" aria-label="{{ __('ui::ui.next') }}">
                             <x-lucide-arrow-right class="size-5" />
                         </span>
                     @endif

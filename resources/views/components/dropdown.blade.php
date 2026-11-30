@@ -78,7 +78,7 @@
             x-transition:leave-start="opacity-100 transform scale-100"
             x-transition:leave-end="opacity-0 transform scale-95"
             :style="{ position: 'fixed', top: dropdownTop, left: dropdownLeft, right: dropdownRight, zIndex: 200 }"
-            {{ $attributes->merge(['class' => 'p-2 bg-white dark:bg-zinc-800 rounded-md shadow-xl border']) }}
+            {{ $attributes->merge(['class' => 'p-2 bg-white dark:bg-zinc-800 rounded-lg shadow-xl border border-gray-200 dark:border-zinc-700']) }}
             style="display: none;"
             @click.stop
         >

@@ -15,6 +15,11 @@
     @if (! $isLivewire && $name)
         <input type="hidden" name="{{ $name }}" value="0">
     @endif
-    <input type="checkbox"
-        {{ $attributes->merge(['name' => $name, 'value' => '1'])->class('size-4 rounded border text-blue-600 focus:ring-blue-500 dark:bg-zinc-900') }}>
+    <span class="ui-checkbox">
+        <input type="checkbox"
+            {{ $attributes->merge(['name' => $name, 'value' => '1'])->class('peer sr-only') }}>
+        <span aria-hidden="true" class="ui-checkbox-box">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+    </span>
 </x-ui::field>

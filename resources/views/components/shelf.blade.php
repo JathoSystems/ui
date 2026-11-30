@@ -1,6 +1,6 @@
 @props(['title' => '', 'customShelf' => false])
 
-<div {{ $attributes->class('border-y transition-[size]') }}>
+<div {{ $attributes->class('border-y border-gray-200 dark:border-zinc-700 transition-[size]') }}>
     <div class="max-w-6xl mx-auto w-full p-4 relative"
         x-data="{
             atEnd: true,

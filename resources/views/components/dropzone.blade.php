@@ -63,8 +63,8 @@
             {{ $attributes->except(['multiple', 'accept'])->class('peer sr-only top-0 left-0') }}>
 
         <label for="{{ $inputId }}"
-            :class="dragging && 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'"
-            class="flex flex-col items-center gap-2 rounded-md border-2 border-dashed px-4 py-6 text-center text-sm cursor-pointer transition-colors hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-zinc-900 peer-focus-visible:border-blue-500 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500/40">
+            :class="dragging && 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'"
+            class="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-gray-300 dark:border-zinc-600 px-4 py-6 text-center text-sm cursor-pointer transition-colors hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-zinc-900 peer-focus-visible:border-blue-500 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500/40">
             <x-lucide-upload class="size-6 opacity-60" />
             <span>
                 <span class="font-medium text-blue-600 dark:text-blue-400">{{ __('ui::ui.browse') }}</span>
@@ -77,7 +77,7 @@
 
         <ul x-show="files.length" x-cloak class="mt-2 flex max-h-48 flex-col gap-1 overflow-y-auto text-sm" aria-live="polite">
             <template x-for="(file, index) in files" :key="index">
-                <li class="flex items-center gap-2 rounded-md border px-2 py-1">
+                <li class="flex items-center gap-2 rounded-md border border-gray-200 dark:border-zinc-700 px-2 py-1">
                     <img x-show="file.preview" :src="file.preview" alt="" class="size-8 shrink-0 rounded object-cover">
                     <span x-show="! file.preview" class="shrink-0 opacity-60"><x-lucide-file class="size-4" /></span>
                     <span class="flex-1 truncate text-left" x-text="file.name"></span>

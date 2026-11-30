@@ -28,50 +28,50 @@
 
     <template x-teleport="body" x-on:close-modal.stop="closeModal()">
     <div x-show="open"
-         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave="transition ease-out duration-180 motion-reduce:transition-none"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.stop="closeModal()"
          class="fixed inset-0 z-50 flex items-center justify-center p-4"
          style="display: none;">
 
-        <div @click="closeModal()" class="absolute inset-0 bg-black/80"></div>
+        <div @click="closeModal()" class="absolute inset-0 bg-zinc-950/55 backdrop-blur-sm"></div>
 
         <div x-show="open"
              x-trap.noscroll="open"
              role="dialog"
              aria-modal="true"
              @if ($title) aria-label="{{ $title }}" @endif
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             x-transition:leave="transition ease-in duration-200"
+             x-transition:enter="transition ease-spring duration-400 motion-reduce:transition-none"
+             x-transition:enter-start="opacity-0 translate-y-2.5 scale-[.94]"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="transition ease-out duration-180 motion-reduce:transition-none"
              x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-95"
-             {{ $attributes->merge(['class' => 'relative w-full max-h-[80vh] overflow-auto max-w-lg bg-white dark:bg-zinc-800 rounded-lg shadow-xl border']) }}
+             x-transition:leave-end="opacity-0 scale-[.97]"
+             {{ $attributes->merge(['class' => 'relative w-full max-h-[80vh] overflow-auto max-w-lg bg-white dark:bg-zinc-800 rounded-2xl shadow-[0_18px_40px_-12px_rgb(15_23_42/.28),0_4px_10px_rgb(15_23_42/.08)] dark:shadow-[0_20px_44px_-12px_rgb(0_0_0/.7),0_4px_10px_rgb(0_0_0/.35)] border border-gray-200 dark:border-zinc-700']) }}
              @click.stop>
 
             @isset($header)
                 {{ $header }}
             @elseif ($title || $closable)
-                <div class="flex items-center justify-between p-4 border-b">
+                <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-200 dark:border-zinc-700">
                     @if ($title)
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
                     @endif
 
                     @if ($closable)
                         <button type="button" @click="closeModal()" aria-label="{{ __('ui::ui.close') }}"
-                                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-1 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer">
+                                class="-mr-1.5 grid size-8 place-items-center rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 active:scale-[.92] transition-[color,background-color,transform] duration-150 motion-reduce:transition-none cursor-pointer">
                             <x-lucide-x class="size-5" />
                         </button>
                     @endif
                 </div>
             @endisset
 
-            <div class="p-4">
+            <div class="p-5">
                 {{ $slot }}
             </div>
         </div>

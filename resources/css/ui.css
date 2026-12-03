@@ -245,15 +245,13 @@
 /* Word-by-word fade in used by <x-ui::animated-text> */
 @media (prefers-reduced-motion: no-preference) {
     .animate-up {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: fadeInUp 0.5s forwards;
+        animation: fadeInUp 0.5s backwards;
     }
 
     @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
+        from {
+            opacity: 0;
+            transform: translateY(20px);
         }
     }
 }

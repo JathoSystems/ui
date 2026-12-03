@@ -8,14 +8,20 @@
             dropdownLeft: 'auto',
             dropdownRight: 'auto',
             _onScrollOrResize: null,
+            _triggerObserver: null,
             init() {
                 this.$watch('open', () => this.syncTriggerState());
-                this.$nextTick(() => this.syncTriggerState());
+                this.$nextTick(() => {
+                    this.syncTriggerState();
+                    this._triggerObserver = new MutationObserver(() => this.syncTriggerState());
+                    this._triggerObserver.observe(this.$refs.trigger, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-expanded'] });
+                });
                 this._onScrollOrResize = () => { if (this.open) this.updatePosition(); };
                 window.addEventListener('scroll', this._onScrollOrResize, true);
                 window.addEventListener('resize', this._onScrollOrResize);
             },
             destroy() {
+                this._triggerObserver?.disconnect();
                 window.removeEventListener('scroll', this._onScrollOrResize, true);
                 window.removeEventListener('resize', this._onScrollOrResize);
             },
@@ -47,8 +53,8 @@
             syncTriggerState() {
                 const control = this.triggerControl();
                 if (! control) return;
-                control.setAttribute('aria-haspopup', 'true');
-                control.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+                const expanded = this.open ? 'true' : 'false';
+                if (control.getAttribute('aria-expanded') !== expanded) control.setAttribute('aria-expanded', expanded);
             },
             openDropdown() {
                 this.open = true;
@@ -71,10 +77,10 @@
         <div
             x-show="open"
             x-ref="dropdown"
-            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
             x-transition:enter-start="opacity-0 transform scale-95"
             x-transition:enter-end="opacity-100 transform scale-100"
-            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave="transition ease-in duration-150 motion-reduce:transition-none"
             x-transition:leave-start="opacity-100 transform scale-100"
             x-transition:leave-end="opacity-0 transform scale-95"
             :style="{ position: 'fixed', top: dropdownTop, left: dropdownLeft, right: dropdownRight, zIndex: 200 }"

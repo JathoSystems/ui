@@ -12,7 +12,7 @@
     :class="active === @js($name)
         ? 'text-blue-600 dark:text-blue-400'
         : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-zinc-900'"
-    {{ $attributes->class('flex items-center gap-2 rounded-t-lg px-3 py-2 text-sm font-medium cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/60') }}
+    {{ $attributes->class('flex items-center gap-2 rounded-t-lg px-3 py-2 text-sm font-medium cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500') }}
 >
     {{ $slot }}
 </button>

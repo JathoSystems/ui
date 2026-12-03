@@ -9,7 +9,7 @@
     ]" />
 --}}
 
-<nav aria-label="Breadcrumb" class="mb-3">
+<nav aria-label="{{ __('ui::ui.breadcrumb') }}" class="mb-3">
     <ol class="flex flex-wrap items-center gap-1 text-sm" role="list">
         @foreach ($items as $index => $item)
             @php $isLast = $index === count($items) - 1; @endphp
@@ -20,7 +20,7 @@
                 @elseif (! empty($item['href']))
                     <a
                         href="{{ $item['href'] }}"
-                        class="opacity-75 hover:opacity-100 transition-opacity duration-150 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:rounded-sm"
+                        class="opacity-75 hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:rounded-sm"
                     >{{ $item['label'] }}</a>
                 @else
                     <span class="opacity-75">{{ $item['label'] }}</span>

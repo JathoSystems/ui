@@ -27,5 +27,8 @@ return [
     'or_drop_files' => 'or drop files here',
     'uploading' => 'Uploading',
     'upload_failed' => 'Upload failed. Please try again.',
-    'drag_to_reorder' => 'Drag to reorder',
+    'drag_to_reorder' => 'Drag or use the arrow keys to reorder',
+    'breadcrumb' => 'Breadcrumb',
+    'pause' => 'Pause',
+    'play' => 'Play',
 ];

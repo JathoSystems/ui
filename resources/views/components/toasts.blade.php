@@ -20,12 +20,26 @@
         nextId: 0,
         add({ message, variant = 'success', duration = @js($duration) }) {
             const id = this.nextId++;
-            this.toasts.push({ id, message, variant, duration, leaving: false });
-            if (duration > 0) setTimeout(() => this.remove(id), duration);
+            this.toasts.push({ id, message, variant, duration, leaving: false, paused: false, timer: null });
+            this.resume(id);
+        },
+        resume(id) {
+            const toast = this.toasts.find(t => t.id === id);
+            if (! toast || toast.leaving || toast.duration <= 0) return;
+            clearTimeout(toast.timer);
+            toast.paused = false;
+            toast.timer = setTimeout(() => this.remove(id), toast.duration);
+        },
+        pause(id) {
+            const toast = this.toasts.find(t => t.id === id);
+            if (! toast || toast.leaving) return;
+            clearTimeout(toast.timer);
+            toast.paused = true;
         },
         remove(id) {
             const toast = this.toasts.find(t => t.id === id);
             if (! toast || toast.leaving) return;
+            clearTimeout(toast.timer);
             toast.leaving = true;
             const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
             setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), delay);
@@ -47,6 +61,10 @@
     <template x-for="toast in toasts" :key="toast.id">
         <div
             role="status"
+            @mouseenter="pause(toast.id)"
+            @mouseleave="$el.contains(document.activeElement) || resume(toast.id)"
+            @focusin="pause(toast.id)"
+            @focusout="$el.matches(':hover') || resume(toast.id)"
             :class="toast.leaving && 'opacity-0 translate-x-6'"
             class="pointer-events-auto relative flex items-start gap-2.5 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 pt-3 pr-3 pb-3.5 pl-3.5 text-sm text-gray-900 dark:text-white shadow-xl
                 motion-safe:animate-ui-toast-in transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
@@ -62,8 +80,8 @@
                 class="-my-0.5 grid size-[26px] shrink-0 place-items-center rounded-[7px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <x-lucide-x class="size-4" />
             </button>
-            {{-- Countdown until the toast closes itself --}}
-            <span x-show="toast.duration > 0" aria-hidden="true"
+            {{-- Countdown until the toast closes itself; it starts over after a pause on hover or focus --}}
+            <span x-show="toast.duration > 0 && ! toast.paused" aria-hidden="true"
                 :class="barClassFor(toast.variant)"
                 :style="`animation: ui-toast-bar ${toast.duration}ms linear forwards`"
                 class="absolute inset-x-0 bottom-0 h-[3px] origin-left motion-reduce:hidden"></span>

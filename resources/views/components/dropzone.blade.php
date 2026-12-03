@@ -16,9 +16,13 @@
     $inputName = $name ? ($multiple && ! str_ends_with($name, '[]') ? $name.'[]' : $name) : null;
     $name ??= $attributes->wire('model')->value() ?: null;
     $inputId = 'dropzone-'.md5(($name ?? '').uniqid());
+    $hasError = $name && $errors->has($name);
+    $fieldKey = $attributes->get('id') ?? $name ?? $label;
+    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
+    $describedBy = $describedId ? trim(($help ? "{$describedId}-help " : '').($hasError ? "{$describedId}-error" : '')) : '';
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false">
+<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$describedId">
     <div
         x-data="{
             dragging: false,
@@ -26,9 +30,6 @@
             progress: 0,
             failed: false,
             files: [],
-            init() {
-                this.$refs.input.addEventListener('change', () => this.select(this.$refs.input))
-            },
             drop(files) {
                 this.dragging = false
                 if (! files.length) return
@@ -57,13 +58,17 @@
         @dragover.prevent="dragging = true"
         @dragleave.prevent="dragging = false"
         @drop.prevent="drop($event.dataTransfer.files)"
+        @change="$event.target === $refs.input && select($event.target)"
         class="relative mt-1"
     >
         <input type="file" id="{{ $inputId }}" x-ref="input"
             @if ($inputName) name="{{ $inputName }}" @endif
             @if ($multiple) multiple @endif
             @if ($accept) accept="{{ $accept }}" @endif
-            {{ $attributes->except(['multiple', 'accept'])->class('peer sr-only top-0 left-0') }}>
+            {{ $attributes->except(['multiple', 'accept'])->merge([
+                'aria-invalid' => $hasError ? 'true' : null,
+                'aria-describedby' => $describedBy ?: null,
+            ])->class('peer sr-only top-0 left-0') }}>
 
         <label for="{{ $inputId }}"
             :class="dragging && 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'"

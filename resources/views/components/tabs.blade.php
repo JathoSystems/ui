@@ -31,7 +31,7 @@
             this.ink = tab ? { x: tab.offsetLeft, y: tab.offsetTop + tab.offsetHeight - 1, w: tab.offsetWidth } : null;
         },
         tabs() {
-            return Array.from(this.$root.querySelectorAll('[role=tab]'));
+            return Array.from(this.$refs.tablist.querySelectorAll('[role=tab]'));
         },
         select(tab) {
             if (! tab) return;

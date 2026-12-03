@@ -12,6 +12,11 @@
     $name ??= $attributes->wire('model')->value() ?: null;
     $placeholder ??= __('ui::ui.search');
     $accessibleLabel = $label ?? $attributes->get('aria-label');
+    $hasError = $name && $errors->has($name);
+    $fieldKey = $attributes->get('id') ?? $name ?? $label;
+    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
+    $helpId = $help && $describedId ? "{$describedId}-help" : null;
+    $invalidDescribedBy = $describedId ? trim("{$helpId} {$describedId}-error") : null;
 
     $formattedOptions = collect($options)
         ->map(fn ($optionLabel, $optionValue) => ['value' => (string) $optionValue, 'label' => (string) $optionLabel])
@@ -19,7 +24,7 @@
         ->all();
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :wraps-control="false"
+<x-ui::field :name="$name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :wraps-control="false" :described-id="$describedId"
     wire:key="searchable-select-{{ $name }}-{{ md5(json_encode($formattedOptions)) }}">
     <div
         wire:ignore
@@ -29,9 +34,14 @@
             search: '',
             activeValue: null,
             panelWidth: 0,
+            invalid: @js($hasError),
             selectedValue: @js($value !== null ? (string) $value : ''),
             options: @js($formattedOptions),
             placeholder: @js($placeholder),
+            init() {
+                const field = this.$root.closest('[data-ui-field]');
+                new MutationObserver(() => this.invalid = field.querySelector(':scope > [data-ui-error]') !== null).observe(field, { childList: true });
+            },
             get selectedLabel() {
                 return this.options.find(o => o.value === this.normalize(this.selectedValue))?.label ?? this.placeholder;
             },
@@ -90,7 +100,7 @@
         x-modelable="selectedValue"
         {{ $attributes->whereStartsWith('wire:model') }}
         @click.outside="close()"
-        @keydown.escape="if (open) { $event.stopPropagation(); close(); }"
+        @keydown.escape="if (open) { $event.stopPropagation(); close(); $refs.trigger.focus(); }"
     >
         @if ($name)
             <input type="hidden" name="{{ $name }}" :value="selectedValue ?? ''">
@@ -104,6 +114,8 @@
             :aria-expanded="open"
             aria-haspopup="listbox"
             :aria-controls="$id('ui-listbox')"
+            :aria-invalid="invalid"
+            :aria-describedby="invalid ? @js($invalidDescribedBy) : @js($helpId)"
             @if ($accessibleLabel) :aria-label="@js($accessibleLabel.': ') + selectedLabel" @endif
             class="ui-control h-[42px] text-left flex items-center justify-between cursor-pointer"
         >
@@ -119,6 +131,7 @@
             x-transition:enter-end="opacity-100 scale-100"
             :style="{ width: panelWidth + 'px' }"
             @resize.window="if (open) panelWidth = $refs.trigger.offsetWidth"
+            :inert="! open"
             class="z-200 overflow-hidden bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl"
             style="display: none;"
         >
@@ -130,7 +143,7 @@
                     @keydown.arrow-down.prevent="move(1)"
                     @keydown.arrow-up.prevent="move(-1)"
                     @keydown.enter.prevent="selectActive()"
-                    @keydown.tab="close()"
+                    @keydown.tab="close(); $refs.trigger.focus()"
                     type="text"
                     role="combobox"
                     aria-autocomplete="list"
@@ -157,6 +170,8 @@
                         class="px-3 py-2 cursor-pointer text-sm text-black dark:text-white transition-colors duration-100 aria-selected:font-medium"
                     >{{ $option['label'] }}</div>
                 @endforeach
+            </div>
+            <div role="status">
                 <div x-show="! hasMatches" class="px-3 py-2 text-sm text-gray-600 dark:text-gray-400">
                     {{ __('ui::ui.no_results') }}
                 </div>

@@ -30,19 +30,28 @@
             const tab = Array.from(this.$refs.tablist.querySelectorAll('[role=tab]')).find(t => t.dataset.tab === this.active);
             this.ink = tab ? { x: tab.offsetLeft, y: tab.offsetTop + tab.offsetHeight - 1, w: tab.offsetWidth } : null;
         },
+        tabs() {
+            return Array.from(this.$root.querySelectorAll('[role=tab]'));
+        },
+        select(tab) {
+            if (! tab) return;
+            this.active = tab.dataset.tab;
+            tab.focus();
+        },
         move(step) {
-            const tabs = Array.from(this.$root.querySelectorAll('[role=tab]'));
-            const next = tabs[(tabs.findIndex(t => t.dataset.tab === this.active) + step + tabs.length) % tabs.length];
-            this.active = next.dataset.tab;
-            next.focus();
+            const tabs = this.tabs();
+            this.select(tabs[(tabs.findIndex(t => t.dataset.tab === this.active) + step + tabs.length) % tabs.length]);
         },
     }"
+    x-id="['ui-tabs']"
     x-modelable="active"
     {{ $attributes }}
 >
     <div role="tablist" x-ref="tablist" class="relative flex flex-row flex-wrap gap-1 border-b border-gray-200 dark:border-zinc-700 mb-4"
         @keydown.arrow-right.prevent="move(1)"
-        @keydown.arrow-left.prevent="move(-1)">
+        @keydown.arrow-left.prevent="move(-1)"
+        @keydown.home.prevent="select(tabs().at(0))"
+        @keydown.end.prevent="select(tabs().at(-1))">
         {{ $list ?? '' }}
         <span aria-hidden="true" x-show="ink"
             :style="ink && `transform: translateX(${ink.x}px); top: ${ink.y}px; width: ${ink.w}px`"

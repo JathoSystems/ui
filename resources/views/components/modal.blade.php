@@ -59,7 +59,7 @@
             @elseif ($title || $closable)
                 <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-200 dark:border-zinc-700">
                     @if ($title)
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h2>
                     @endif
 
                     @if ($closable)

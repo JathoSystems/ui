@@ -11,6 +11,7 @@ return [
     'close' => 'Sluiten',
     'previous' => 'Vorige',
     'next' => 'Volgende',
+    'pagination' => 'Paginering',
     'showing' => 'Toont',
     'to' => 'tot',
     'of' => 'van',

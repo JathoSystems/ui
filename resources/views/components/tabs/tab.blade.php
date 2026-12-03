@@ -4,6 +4,8 @@
     type="button"
     role="tab"
     data-tab="{{ $name }}"
+    :id="$id('ui-tabs', @js('tab-'.Str::slug($name)))"
+    :aria-controls="$id('ui-tabs', @js('panel-'.Str::slug($name)))"
     @click="active = @js($name)"
     :aria-selected="active === @js($name) ? 'true' : 'false'"
     :tabindex="active === @js($name) ? 0 : -1"

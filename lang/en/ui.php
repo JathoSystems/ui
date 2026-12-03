@@ -11,6 +11,7 @@ return [
     'close' => 'Close',
     'previous' => 'Previous',
     'next' => 'Next',
+    'pagination' => 'Pagination',
     'showing' => 'Showing',
     'to' => 'to',
     'of' => 'of',

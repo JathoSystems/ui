@@ -28,7 +28,7 @@
                 <x-dynamic-component :component="'lucide-'.$icon" class="size-5" />
             </span>
             <div class="min-w-0 pt-1.5">
-                <h3 class="text-lg leading-6 font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
+                <h2 class="text-lg leading-6 font-semibold text-gray-900 dark:text-white">{{ $title }}</h2>
                 @if ($message)
                     <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ $message }}</p>
                 @endif

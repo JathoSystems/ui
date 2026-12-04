@@ -20,8 +20,13 @@
         nextId: 0,
         add({ message, variant = 'success', duration = @js($duration) }) {
             const id = this.nextId++;
-            this.toasts.push({ id, message, variant, duration, leaving: false });
-            if (duration > 0) setTimeout(() => this.remove(id), duration);
+            this.toasts.push({ id, message, variant, duration, leaving: false, paused: false, timer: null });
+            this.hold(this.toasts.at(-1), false);
+        },
+        hold(toast, paused) {
+            clearTimeout(toast.timer);
+            toast.paused = paused;
+            if (! paused && toast.duration > 0) toast.timer = setTimeout(() => this.remove(toast.id), toast.duration);
         },
         remove(id) {
             const toast = this.toasts.find(t => t.id === id);
@@ -47,6 +52,10 @@
     <template x-for="toast in toasts" :key="toast.id">
         <div
             role="status"
+            @mouseenter="hold(toast, true)"
+            @mouseleave="$el.contains(document.activeElement) || hold(toast, false)"
+            @focusin="hold(toast, true)"
+            @focusout="$el.matches(':hover') || hold(toast, false)"
             :class="toast.leaving && 'opacity-0 translate-x-6'"
             class="pointer-events-auto relative flex items-start gap-2.5 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 pt-3 pr-3 pb-3.5 pl-3.5 text-sm text-gray-900 dark:text-white shadow-xl
                 motion-safe:animate-ui-toast-in transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
@@ -63,7 +72,7 @@
                 <x-lucide-x class="size-4" />
             </button>
             {{-- Countdown until the toast closes itself --}}
-            <span x-show="toast.duration > 0" aria-hidden="true"
+            <span x-show="toast.duration > 0 && ! toast.paused" aria-hidden="true"
                 :class="barClassFor(toast.variant)"
                 :style="`animation: ui-toast-bar ${toast.duration}ms linear forwards`"
                 class="absolute inset-x-0 bottom-0 h-[3px] origin-left motion-reduce:hidden"></span>

@@ -13,7 +13,7 @@
     @if ($sortable) aria-sort="{{ match ($direction) { 'asc' => 'ascending', 'desc' => 'descending', default => 'none' } }}" @endif
     {{ $attributes->only('class')->class('px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-600 dark:text-gray-400') }}>
     @if ($sortable)
-        <button type="button" {{ $attributes->except('class')->class('group -mx-2 -my-1.5 inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 uppercase tracking-wider cursor-pointer transition-colors duration-150 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/40') }}>
+        <button type="button" {{ $attributes->except('class')->class('group -mx-2 -my-1.5 inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 uppercase tracking-wider cursor-pointer transition-colors duration-150 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500') }}>
             {{ $slot }}
             {{-- One chevron that rotates between directions (kept in the DOM so Livewire morphs animate it) --}}
             <x-lucide-chevron-up @class([

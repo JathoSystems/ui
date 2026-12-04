@@ -16,7 +16,9 @@
     };
 @endphp
 
-<form wire:submit="{{ $submit }}" {{ $attributes }}>
+<form wire:submit="{{ $submit }}"
+    x-on:submit="const s = $event.submitter; if (s) { const o = new MutationObserver(() => { if (s.disabled) return; o.disconnect(); if (document.activeElement === document.body) ($el.querySelector('[data-ui-field]:has(> [data-ui-error]) :is(.ui-control, input:not([type=hidden]), select, textarea, button)') ?? s).focus(); }); o.observe(s, { attributes: true, attributeFilter: ['disabled'] }); }"
+    {{ $attributes }}>
     @if ($slot->hasActualContent())
         {{ $slot }}
     @else

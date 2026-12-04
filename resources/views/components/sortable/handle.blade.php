@@ -1,5 +1,20 @@
 <button type="button" wire:sort:handle aria-label="{{ __('ui::ui.drag_to_reorder') }}" title="{{ __('ui::ui.drag_to_reorder') }}"
-    {{ $attributes->class('flex items-center justify-center size-6 shrink-0 rounded cursor-grab active:cursor-grabbing opacity-60 hover:opacity-100 hover:bg-gray-200 dark:hover:bg-zinc-700') }}>
+    x-data="{
+        move(step) {
+            const item = $el.closest('[wire\\:sort\\:item]'), list = item.parentElement, key = item.getAttribute('wire:sort:item');
+            const items = [...list.querySelectorAll(':scope > [wire\\:sort\\:item]')], position = items.indexOf(item) + step;
+            if (! items[position]) return;
+
+            $wire.call(list.getAttribute('wire:sort'), key, position).then(() => $nextTick(() => {
+                if ([$el, document.body].includes(document.activeElement)) list.querySelector(`:scope > [wire\\:sort\\:item='${key}'] [wire\\:sort\\:handle]`)?.focus();
+            }));
+        },
+    }"
+    x-on:keydown.arrow-up.prevent="move(-1)"
+    x-on:keydown.arrow-left.prevent="move(-1)"
+    x-on:keydown.arrow-down.prevent="move(1)"
+    x-on:keydown.arrow-right.prevent="move(1)"
+    {{ $attributes->class('flex items-center justify-center size-6 shrink-0 rounded cursor-grab active:cursor-grabbing opacity-60 hover:opacity-100 focus-visible:opacity-100 hover:bg-gray-200 dark:hover:bg-zinc-700') }}>
     @if ($slot->isNotEmpty())
         {{ $slot }}
     @else

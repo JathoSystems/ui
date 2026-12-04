@@ -9,6 +9,14 @@
 
 <div x-data="{
     open: false,
+    trapped: false,
+    init() {
+        this.$watch('open', (open) => {
+            if (! open) return this.trapped = false;
+            const nextFrame = document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout;
+            nextFrame(() => nextFrame(() => this.trapped = this.open));
+        });
+    },
     openModal() {
         this.open = true;
         this.$dispatch('modal:opened');
@@ -41,7 +49,7 @@
         <div @click="closeModal()" class="absolute inset-0 bg-zinc-950/55 backdrop-blur-sm"></div>
 
         <div x-show="open"
-             x-trap.noscroll="open"
+             x-trap.noscroll="trapped"
              role="dialog"
              aria-modal="true"
              @if ($title) aria-label="{{ $title }}" @endif
@@ -59,7 +67,7 @@
             @elseif ($title || $closable)
                 <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-200 dark:border-zinc-700">
                     @if ($title)
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h2>
                     @endif
 
                     @if ($closable)

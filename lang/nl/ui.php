@@ -11,6 +11,7 @@ return [
     'close' => 'Sluiten',
     'previous' => 'Vorige',
     'next' => 'Volgende',
+    'pagination' => 'Paginering',
     'showing' => 'Toont',
     'to' => 'tot',
     'of' => 'van',
@@ -26,5 +27,8 @@ return [
     'or_drop_files' => 'of sleep bestanden hierheen',
     'uploading' => 'Uploaden',
     'upload_failed' => 'Uploaden mislukt. Probeer het opnieuw.',
-    'drag_to_reorder' => 'Sleep om te herordenen',
+    'drag_to_reorder' => 'Sleep of gebruik de pijltjestoetsen om te herordenen',
+    'breadcrumb' => 'Kruimelpad',
+    'pause' => 'Pauzeren',
+    'play' => 'Afspelen',
 ];

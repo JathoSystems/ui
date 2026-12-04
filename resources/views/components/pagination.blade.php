@@ -7,7 +7,7 @@
 
 <div>
     @if ($paginator->hasPages())
-        <nav role="navigation" aria-label="Pagination Navigation" class="mt-4">
+        <nav aria-label="{{ __('ui::ui.pagination') }}" class="mt-4">
             <div class="flex justify-between flex-1 sm:hidden">
                 @if ($paginator->onFirstPage())
                     <span class="{{ $disabledClasses }}" aria-disabled="true">
@@ -40,8 +40,9 @@
 
                 <div class="flex">
                     @if ($paginator->onFirstPage())
-                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-r-none" aria-disabled="true" aria-label="{{ __('ui::ui.previous') }}">
-                            <x-lucide-arrow-left class="size-5" />
+                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-r-none" aria-disabled="true">
+                            <x-lucide-arrow-left class="size-5" aria-hidden="true" />
+                            <span class="sr-only">{{ __('ui::ui.previous') }}</span>
                         </span>
                     @else
                         <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('ui::ui.previous') }}"
@@ -78,8 +79,9 @@
                             <x-lucide-arrow-right class="size-5" />
                         </a>
                     @else
-                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-l-none" aria-disabled="true" aria-label="{{ __('ui::ui.next') }}">
-                            <x-lucide-arrow-right class="size-5" />
+                        <span class="{{ $disabledClasses }} {{ $groupClasses }} rounded-l-none" aria-disabled="true">
+                            <x-lucide-arrow-right class="size-5" aria-hidden="true" />
+                            <span class="sr-only">{{ __('ui::ui.next') }}</span>
                         </span>
                     @endif
                 </div>

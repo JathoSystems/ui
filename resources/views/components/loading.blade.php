@@ -9,5 +9,5 @@
 @endphp
 
 <div {{ $attributes->class('flex items-center justify-center h-64') }} role="status" aria-label="{{ __('ui::ui.loading') }}">
-    <x-lucide-loader-circle @class(['animate-spin', $iconSize]) />
+    <x-lucide-loader-circle @class(['animate-spin motion-reduce:animate-none', $iconSize]) />
 </div>

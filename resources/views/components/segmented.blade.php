@@ -17,6 +17,10 @@
     $name ??= $attributes->wire('model')->value() ?: null;
     $radioName = $name ?? 'segmented-'.uniqid();
     $groupLabel = $label ?? $ariaLabel;
+    $hasError = $name && $errors->has($name);
+    $fieldKey = $attributes->get('id') ?? $name ?? $label;
+    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
+    $describedBy = $describedId ? trim(($help ? "{$describedId}-help " : '').($hasError ? "{$describedId}-error" : '')) : '';
 
     $optionSize = match ($size) {
         'lg' => 'px-4 py-2.5 text-sm',
@@ -24,8 +28,10 @@
     };
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false">
+<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$describedId">
     <div role="radiogroup" @if ($groupLabel) aria-label="{{ $groupLabel }}" @endif
+        @if ($hasError) aria-invalid="true" @endif
+        @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
         x-data="{
             thumb: null,
             animate: false,
@@ -54,7 +60,7 @@
                     {{ $attributes->only(['disabled']) }}
                     class="peer sr-only">
                 <span @class([
-                    'relative block rounded-[7px] font-medium text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white peer-checked:text-gray-900 dark:peer-checked:text-white transition-colors duration-200 peer-focus-visible:ring-[3px] peer-focus-visible:ring-blue-500/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
+                    'relative block rounded-[7px] font-medium text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white peer-checked:text-gray-900 dark:peer-checked:text-white transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
                     $optionSize,
                     'text-center truncate' => $fill,
                 ])>

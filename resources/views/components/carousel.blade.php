@@ -12,7 +12,7 @@
     </x-ui::carousel>
 
     per-view: 1 | 2 | 3   gap: none | sm | md | lg   nav: dots | thumbnails | none
-    autoplay: interval in ms, 0 is off. Pauses on hover, focus, a hidden tab and reduced motion.
+    autoplay: interval in ms, 0 is off. Pauses on hover, focus, a hidden tab and reduced motion, and gets a pause button.
 --}}
 
 @php
@@ -29,6 +29,7 @@
         index: 0,
         slides: [],
         paused: false,
+        stopped: false,
         timer: null,
         init() {
             this.refresh()
@@ -37,7 +38,7 @@
             const interval = @js((int) $autoplay);
             if (interval && ! matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 this.timer = setInterval(() => {
-                    if (! this.paused && ! document.hidden) this.goTo(this.index + 1)
+                    if (! this.paused && ! this.stopped && ! document.hidden) this.goTo(this.index + 1)
                 }, interval)
             }
         },
@@ -55,7 +56,10 @@
         goTo(i) {
             if (this.slides.length < 2) return
             this.index = (i + this.slides.length) % this.slides.length
-            this.$refs.track.scrollTo({ left: this.slides[this.index].offsetLeft, behavior: 'smooth' })
+            this.$refs.track.scrollTo({
+                left: this.slides[this.index].offsetLeft,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            })
         },
     }"
     @mouseenter="paused = true"
@@ -69,11 +73,20 @@
     @if ($label) aria-label="{{ $label }}" @endif
     {{ $attributes }}
 >
-    <div class="relative overflow-hidden">
-        <div x-ref="track" tabindex="0" @scroll.passive="sync()"
-            class="relative flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] {{ $trackGap }}">
+    <div class="relative overflow-hidden has-[>[x-ref=track]:focus-visible]:outline-2 has-[>[x-ref=track]:focus-visible]:outline-offset-2 has-[>[x-ref=track]:focus-visible]:outline-blue-500 dark:has-[>[x-ref=track]:focus-visible]:outline-blue-400">
+        <div x-ref="track" tabindex="0" role="group" @if ($label) aria-label="{{ $label }}" @endif @scroll.passive="sync()"
+            class="relative flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] outline-none {{ $trackGap }}">
             {{ $slot }}
         </div>
+
+        @if ($autoplay)
+            <button type="button" x-show="timer && slides.length > 1" x-cloak @click="stopped = ! stopped"
+                :aria-label="stopped ? @js(__('ui::ui.play')) : @js(__('ui::ui.pause'))"
+                class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center justify-center size-10 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors cursor-pointer">
+                <x-lucide-pause x-show="! stopped" class="size-5" />
+                <x-lucide-play x-show="stopped" class="size-5" />
+            </button>
+        @endif
 
         <template x-if="slides.length > 1">
             <div>
@@ -90,13 +103,14 @@
     </div>
 
     @if ($nav === 'dots')
-        <div x-show="slides.length > 1" class="flex justify-center gap-2 mt-3">
+        <div x-show="slides.length > 1" class="flex flex-wrap justify-center gap-0.5 mt-3">
             <template x-for="(slide, i) in slides" :key="i">
                 <button type="button" @click="goTo(i)"
                     :aria-label="@js(__('ui::ui.go_to_slide')) + ' ' + (i + 1)"
                     :aria-current="index === i"
-                    :class="index === i ? 'w-6' : 'w-2 opacity-30'"
-                    class="h-2 rounded-full bg-current transition-all cursor-pointer"></button>
+                    class="grid h-6 min-w-6 place-items-center rounded-full px-0.5 cursor-pointer">
+                    <span :class="index === i ? 'w-6' : 'w-2 opacity-60'" class="h-2 rounded-full bg-current transition-all"></span>
+                </button>
             </template>
         </div>
     @elseif ($nav === 'thumbnails')

@@ -50,7 +50,8 @@
                 @if ($poster) poster="{{ $poster }}" @endif
                 @if ($width) width="{{ $width }}" @endif
                 @if ($height) height="{{ $height }}" @endif
-                @if ($autoplay) autoplay muted loop playsinline @elseif ($controls) controls @endif
+                @if ($autoplay) autoplay muted loop playsinline x-init="matchMedia('(prefers-reduced-motion: reduce)').matches && $el.pause()" @endif
+                @if ($controls) controls @endif
                 preload="metadata"
                 class="{{ $fillClasses }}"
             ></video>
@@ -69,10 +70,10 @@
                 </template>
                 <button type="button" x-show="! playing" @click="playing = true"
                     aria-label="{{ __('ui::ui.play_video') }}{{ $alt ? ': '.$alt : '' }}"
-                    class="group absolute inset-0 flex items-center justify-center cursor-pointer">
+                    class="group absolute inset-0 flex items-center justify-center cursor-pointer outline-none">
                     <img src="{{ $poster ?? "https://i.ytimg.com/vi/{$youtube}/hqdefault.jpg" }}" alt="" loading="lazy" decoding="async"
                         class="absolute inset-0 size-full object-cover">
-                    <span class="relative flex items-center justify-center size-16 rounded-full bg-black/70 text-white transition-transform group-hover:scale-110">
+                    <span class="relative flex items-center justify-center size-16 rounded-full bg-black/70 text-white transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black">
                         <x-lucide-play class="size-7 translate-x-0.5" />
                     </span>
                 </button>

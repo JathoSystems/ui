@@ -32,39 +32,9 @@
     @if ($name)
         @error($name)
             <p role="alert" data-ui-error @if ($describedId) id="{{ $describedId }}-error" @endif
-                x-data="{
-                    submitted: false,
-                    _form: null,
-                    _onSubmit: null,
-                    _stopListening: null,
-                    init() {
-                        const c = this.control();
-                        if (c && ! matchMedia('(prefers-reduced-motion: reduce)').matches) { c.classList.remove('animate-ui-shake'); void c.offsetWidth; c.classList.add('animate-ui-shake'); c.addEventListener('animationend', () => c.classList.remove('animate-ui-shake'), { once: true }); }
-                        this._form = this.$el.closest('form');
-                        this._onSubmit = () => this.submitted = true;
-                        this._form?.addEventListener('submit', this._onSubmit);
-                        this._stopListening = window.Livewire?.hook('morphed', ({ el }) => {
-                            if (! this.submitted || ! el.contains(this.$el)) return;
-                            this.submitted = false;
-                            this.focusControlIfFocusWasLost();
-                        });
-                        this.$nextTick(() => this.focusControlIfFocusWasLost());
-                    },
-                    destroy() {
-                        this._form?.removeEventListener('submit', this._onSubmit);
-                        this._stopListening?.();
-                    },
-                    control() {
-                        const field = this.$el.closest('[data-ui-field]');
-                        return field?.querySelector('.ui-control') ?? field?.querySelector('input:not([type=hidden]), select, textarea, button');
-                    },
-                    focusControlIfFocusWasLost() {
-                        const active = document.activeElement;
-                        if (active && active !== document.body && ! active.disabled) return;
-                        const scope = this._form ?? this.$el.closest('[role=dialog], [wire\\:id]') ?? document.body;
-                        if (scope.querySelector('[data-ui-error]') === this.$el) this.control()?.focus();
-                    },
-                }"
+                x-data x-init="$nextTick(() => document.activeElement === document.body
+                    && ($el.closest('form') ?? document).querySelector('[data-ui-error]') === $el
+                    && $el.closest('[data-ui-field]').querySelector(':is(.ui-control, input:not([type=hidden]), select, textarea, button)')?.focus())"
                 class="text-red-600 dark:text-red-400 text-[13px] leading-[18px] mt-1 motion-safe:animate-ui-error-in">{{ $message }}</p>
         @enderror
     @endif

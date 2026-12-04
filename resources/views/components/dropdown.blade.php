@@ -8,20 +8,18 @@
             dropdownLeft: 'auto',
             dropdownRight: 'auto',
             _onScrollOrResize: null,
-            _triggerObserver: null,
             init() {
                 this.$watch('open', () => this.syncTriggerState());
                 this.$nextTick(() => {
                     this.syncTriggerState();
-                    this._triggerObserver = new MutationObserver(() => this.syncTriggerState());
-                    this._triggerObserver.observe(this.$refs.trigger, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-expanded'] });
+                    new MutationObserver(() => this.syncTriggerState())
+                        .observe(this.$refs.trigger, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-expanded'] });
                 });
                 this._onScrollOrResize = () => { if (this.open) this.updatePosition(); };
                 window.addEventListener('scroll', this._onScrollOrResize, true);
                 window.addEventListener('resize', this._onScrollOrResize);
             },
             destroy() {
-                this._triggerObserver?.disconnect();
                 window.removeEventListener('scroll', this._onScrollOrResize, true);
                 window.removeEventListener('resize', this._onScrollOrResize);
             },

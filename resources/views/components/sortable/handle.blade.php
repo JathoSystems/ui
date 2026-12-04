@@ -1,31 +1,13 @@
-{{-- The arrow keys move the item one place by calling the handler of the surrounding wire:sort list. --}}
 <button type="button" wire:sort:handle aria-label="{{ __('ui::ui.drag_to_reorder') }}" title="{{ __('ui::ui.drag_to_reorder') }}"
     x-data="{
-        moving: false,
         move(step) {
-            const item = this.$el.closest('[wire\\:sort\\:item]')
-            const list = item?.parentElement
-            const handler = list?.getAttribute('wire:sort')
-            if (this.moving || ! handler || ! /^\w+$/.test(handler)) return
+            const item = $el.closest('[wire\\:sort\\:item]'), list = item.parentElement, key = item.getAttribute('wire:sort:item');
+            const items = [...list.querySelectorAll(':scope > [wire\\:sort\\:item]')], position = items.indexOf(item) + step;
+            if (! items[position]) return;
 
-            const key = item.getAttribute('wire:sort:item')
-            const items = Array.from(list.children).filter((child) => child.hasAttribute('wire:sort:item'))
-            const position = items.indexOf(item) + step
-            if (position < 0 || position >= items.length) return
-
-            const params = [key, position]
-            if (list.hasAttribute('wire:sort:group-id')) params.push(list.getAttribute('wire:sort:group-id'))
-
-            this.moving = true
-            this.$wire.call(handler, ...params).catch(() => {}).finally(() => this.$nextTick(() => {
-                this.moving = false
-                if (! [this.$el, document.body].includes(document.activeElement)) return
-
-                Array.from(list.children)
-                    .find((child) => child.getAttribute('wire:sort:item') === key)
-                    ?.querySelector('[wire\\:sort\\:handle]')
-                    ?.focus()
-            }))
+            $wire.call(list.getAttribute('wire:sort'), key, position).then(() => $nextTick(() => {
+                if ([$el, document.body].includes(document.activeElement)) list.querySelector(`:scope > [wire\\:sort\\:item='${key}'] [wire\\:sort\\:handle]`)?.focus();
+            }));
         },
     }"
     x-on:keydown.arrow-up.prevent="move(-1)"

@@ -107,6 +107,10 @@
         border-color: var(--color-red-500);
     }
 
+    [data-ui-field]:has(> [data-ui-error]) .ui-control {
+        @apply motion-safe:animate-ui-shake;
+    }
+
     .ui-control[aria-invalid="true"]:focus,
     [data-ui-field]:has(> [data-ui-error]) .ui-control:focus {
         --tw-ring-color: var(--color-red-500);

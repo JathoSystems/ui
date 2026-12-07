@@ -15,6 +15,7 @@
 
 @php
     $name ??= $attributes->wire('model')->value() ?: null;
+    $wireModel = $attributes->wire('model')->value() ?: null;
     $radioName = $name ?? 'segmented-'.uniqid();
     $groupLabel = $label ?? $ariaLabel;
     $hasError = $name && $errors->has($name);
@@ -42,6 +43,8 @@
         }"
         x-init="sync(); new ResizeObserver(() => sync()).observe($el); setTimeout(() => animate = true, 50)"
         x-on:change="sync()"
+        {{-- A value set by the server checks another option without a change event: follow the bound value too. --}}
+        @if ($wireModel) x-effect="$wire.$get(@js($wireModel)); $nextTick(() => sync())" @endif
         @class([
             'relative mt-1 rounded-[10px] border border-gray-200 dark:border-zinc-700 bg-gray-100 dark:bg-zinc-900 p-1 gap-0.5',
             'inline-flex w-fit flex-wrap' => ! $fill,

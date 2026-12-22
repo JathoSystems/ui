@@ -18,9 +18,9 @@
     x-data="{
         toasts: [],
         nextId: 0,
-        add({ message, variant = 'success', duration = @js($duration) }) {
+        add({ message, variant = 'success', duration = @js($duration), action = null }) {
             const id = this.nextId++;
-            this.toasts.push({ id, message, variant, duration, leaving: false, paused: false, timer: null });
+            this.toasts.push({ id, message, variant, duration, action, leaving: false, paused: false, timer: null });
             this.hold(this.toasts.at(-1), false);
         },
         hold(toast, paused) {
@@ -67,6 +67,10 @@
                 <x-lucide-info x-show="! ['success', 'error', 'warning'].includes(toast.variant)" class="size-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true" />
             </span>
             <span class="flex-1" x-text="toast.message"></span>
+            <template x-if="toast.action">
+                <button type="button" x-text="toast.action.label" @click="$dispatch(toast.action.event, toast.action.params ?? {}); remove(toast.id)"
+                    class="-my-0.5 min-h-[26px] shrink-0 rounded-[7px] px-1.5 font-semibold text-blue-700 dark:text-blue-400 hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500"></button>
+            </template>
             <button type="button" @click="remove(toast.id)" aria-label="{{ __('ui::ui.close') }}"
                 class="-my-0.5 grid size-[26px] shrink-0 place-items-center rounded-[7px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <x-lucide-x class="size-4" />

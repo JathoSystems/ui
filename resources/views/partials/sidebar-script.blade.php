@@ -70,6 +70,13 @@
         if (row === currentRow()) write('pill', [top, row.offsetHeight], 'sessionStorage');
     };
 
+    /* Faded edges while there is more to scroll to */
+    const fadeEdges = () => {
+        const below = nav.scrollHeight - nav.clientHeight - nav.scrollTop;
+        nav.style.setProperty('--ui-fade-top', Math.min(32, Math.max(0, nav.scrollTop)) + 'px');
+        nav.style.setProperty('--ui-fade-bottom', Math.min(32, Math.max(0, below)) + 'px');
+    };
+
     /* Folding groups and trees */
     const setFold = (button, region, open) => {
         button.setAttribute('aria-expanded', open);
@@ -222,7 +229,12 @@
     nav.addEventListener('pointerleave', () => glide(currentRow()));
     nav.addEventListener('focusin', (event) => rowOf(event.target) && glide(rowOf(event.target)));
     nav.addEventListener('focusout', (event) => nav.contains(event.relatedTarget) || glide());
-    nav.addEventListener('scroll', () => write('scroll', nav.scrollTop, 'sessionStorage'), { passive: true });
+    nav.addEventListener('scroll', () => {
+        fadeEdges();
+        write('scroll', nav.scrollTop, 'sessionStorage');
+    }, { passive: true });
+    const resized = new ResizeObserver(fadeEdges);
+    [nav, ...nav.children].forEach((el) => resized.observe(el));
 
     side.addEventListener('pointerenter', (event) => {
         if (event.pointerType !== 'touch' && ! waitForLeave) peekTimer = setTimeout(() => peek(true), 260);

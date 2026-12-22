@@ -289,8 +289,10 @@
 
     .ui-sidebar-nav {
         @apply relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto;
-        scrollbar-width: thin;
-        scrollbar-color: var(--color-zinc-500) transparent;
+        /* A scrollbar would squeeze the icons in the rail, so faded edges show there is more. */
+        scrollbar-width: none;
+        scroll-padding-block: 32px;
+        mask-image: linear-gradient(transparent, #000 var(--ui-fade-top, 0px), #000 calc(100% - var(--ui-fade-bottom, 0px)), transparent);
     }
 
     .ui-sidebar-foot {

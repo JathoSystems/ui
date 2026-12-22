@@ -1,5 +1,4 @@
-@php $own = $pinnable ?? null; @endphp
-@aware(['pinnable' => null])
+@aware(['pinnable' => false])
 @props([
     'href' => null,
     'route' => null,
@@ -15,13 +14,10 @@
 {{--
     <x-ui::nav-item icon="newspaper" route="news.index" active="news.*" :badge="$drafts" :badge-label="__('drafts')">News</x-ui::nav-item>
 
-    `current` wins over `active`, which defaults to the route itself. A `tree` slot adds a list that opens below the item;
-    fill it with <x-ui::nav-tree>. An item in a Livewire component of its own needs `pinnable` itself; pinning moves the component.
+    A `tree` slot holds <x-ui::nav-tree> lists. Inside its own Livewire component an item has to be given `pinnable` itself.
 --}}
 
 @php
-    // The value given here wins over the sidebar's.
-    $pinnable = $own ?? $pinnable;
     $href ??= $route ? route($route) : '#';
     $current ??= ($active ?? $route) !== null && request()->routeIs($active ?? $route);
     $hasTree = $tree && $tree->hasActualContent();
@@ -33,7 +29,7 @@
     <div data-ui-nav-branch>
 @endif
 @if ($hasRow)
-    <div data-ui-nav-row data-ui-nav-key="{{ $route ?? $href }}" @if ($current) data-current @endif class="ui-nav-row">
+    <div data-ui-nav-row data-ui-nav-key="{{ $route ?? $href }}" class="ui-nav-row">
 @endif
 
 <a href="{{ $href }}" @if ($current) aria-current="page" @endif
@@ -60,7 +56,7 @@
             </button>
         @endif
         @if ($hasTree)
-            {{-- The browser decides whether the tree is open; a Livewire render must not reopen it. --}}
+            {{-- Only the browser knows whether the tree is open. --}}
             <button type="button" data-ui-tree-toggle wire:ignore.self aria-expanded="true" aria-controls="{{ $treeId }}" class="ui-nav-action"
                 aria-label="{{ __('ui::ui.show_items') }}: {{ trim(strip_tags((string) $slot)) }}">
                 <x-lucide-chevron-right class="size-4" aria-hidden="true" />

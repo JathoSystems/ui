@@ -75,7 +75,6 @@
                 class="-my-0.5 grid size-[26px] shrink-0 place-items-center rounded-[7px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <x-lucide-x class="size-4" />
             </button>
-            {{-- Countdown until the toast closes itself --}}
             <span x-show="toast.duration > 0 && ! toast.paused" aria-hidden="true"
                 :class="barClassFor(toast.variant)"
                 :style="`animation: ui-toast-bar ${toast.duration}ms linear forwards`"

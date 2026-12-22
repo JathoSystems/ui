@@ -3,7 +3,6 @@
     --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 
     --animate-ui-shake: ui-shake .42s cubic-bezier(.36, .07, .19, .97);
-    --animate-ui-fade-up: ui-fade-up .35s var(--ease-out) backwards;
     --animate-ui-fade-down: ui-fade-down .35s var(--ease-out) backwards;
     --animate-ui-error-in: ui-error-in .25s var(--ease-out) backwards;
     --animate-ui-toast-in: ui-toast-in .45s var(--ease-spring) backwards;
@@ -14,10 +13,6 @@
         20%, 80% { transform: translateX(3px); }
         30%, 50%, 70% { transform: translateX(-5px); }
         40%, 60% { transform: translateX(5px); }
-    }
-
-    @keyframes ui-fade-up {
-        from { opacity: 0; transform: translateY(6px); }
     }
 
     @keyframes ui-fade-down {
@@ -51,7 +46,6 @@
 }
 
 @layer components {
-    /* Shared structural classes for all <x-ui::button> elements */
     .btn-base {
         @apply relative isolate overflow-hidden flex flex-row items-center justify-center gap-1.5 min-h-10 px-4 rounded-lg border border-transparent text-sm font-medium cursor-pointer select-none
             shadow-sm inset-shadow-[0_1px_0_rgb(255_255_255/.16)]
@@ -218,7 +212,6 @@
         }
     }
 
-    /* Badge / pill utilities for status and category labels */
     .badge {
         @apply inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-medium
             transition-transform duration-200 ease-spring hover:-translate-y-px
@@ -245,7 +238,7 @@
         @apply bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-300 dark:border-red-700;
     }
 
-    /* Sidebar. The panel floats; the sidebar itself only reserves the room, so peeking doesn't move the page. */
+    /* The panel floats over the room the sidebar reserves, so peeking doesn't move the page. */
     .ui-sidebar {
         --ui-sidebar-width: 264px;
         --ui-sidebar-rail: 60px;
@@ -324,7 +317,6 @@
         display: none;
     }
 
-    /* Folding region: animates its height without measuring it */
     .ui-fold {
         display: grid;
         grid-template-rows: 1fr;
@@ -386,7 +378,6 @@
             @apply overflow-hidden transition-[width,margin,opacity] duration-150 ease-out;
         }
 
-        /* Takes no room until it shows, so a badge sits at the edge and only then moves aside. */
         .ui-nav-row:not(:hover, :has(:focus-visible)) .ui-nav-action[data-ui-pin][aria-pressed="false"] {
             @apply mr-0 w-0 opacity-0;
         }
@@ -514,7 +505,7 @@
             transition: left .25s var(--ease-out), visibility .25s;
         }
 
-        .ui-sidebar[data-open][data-open] .ui-sidebar-panel {
+        .ui-sidebar[data-open] .ui-sidebar-panel {
             left: 10px;
             visibility: visible;
             /* Visible at once, or the close button can't take focus yet */
@@ -553,7 +544,6 @@
     }
 }
 
-/* Word-by-word fade in used by <x-ui::animated-text> */
 @media (prefers-reduced-motion: no-preference) {
     .animate-up {
         animation: fadeInUp 0.5s backwards;
@@ -568,17 +558,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animate-up {
-        opacity: 1;
-        transform: none;
-    }
-
     .ui-ripple {
         display: none;
     }
 
     .ui-skeleton::after {
-        animation: none;
         display: none;
     }
 

@@ -3,12 +3,6 @@
     'gap' => 'md',
 ])
 
-{{--
-    <x-ui::media-grid columns="3" gap="md">...</x-ui::media-grid>
-
-    columns: 2 | 3 | 4   gap: none | sm | md | lg
---}}
-
 @php
     $columnClasses = match ((int) $columns) {
         2 => 'grid-cols-1 sm:grid-cols-2',

@@ -1,4 +1,4 @@
-{{-- Runs while the page is parsed, so the saved width, pins and collapsed state are in place before the first paint. --}}
+{{-- Inline, so the saved state is in place before the first paint. --}}
 <script @if ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ $nonce }}" @endif>
 (() => {
     const side = document.currentScript.closest('[data-ui-sidebar]');
@@ -16,7 +16,7 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const [minWidth, maxWidth, defaultWidth] = [208, 380, 264];
 
-    // Storage can be blocked; the sidebar then just forgets.
+    // Browsers can block storage.
     const read = (key, fallback, store = 'localStorage') => {
         try { return JSON.parse(window[store].getItem('ui-sidebar:' + key)) ?? fallback; } catch { return fallback; }
     };
@@ -58,7 +58,10 @@
 
     /* Highlight: one pill that follows the pointer and rests on the current page */
     const rowOf = (target) => target.closest?.('[data-ui-nav-row]') ?? target.closest?.('.ui-nav-link');
-    const currentRow = () => { const link = find('.ui-nav-link[aria-current]', nav); return link && rowOf(link); };
+    const currentRow = () => {
+        const link = find('.ui-nav-link[aria-current]', nav);
+        return link && rowOf(link);
+    };
     const glide = (row = find('[data-ui-nav-row]:hover', nav) ?? currentRow()) => {
         if (! row || ! row.offsetHeight || row.closest('.ui-fold')?.matches('[data-closed]')) return pill.style.opacity = 0;
         const top = row.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
@@ -78,15 +81,15 @@
         setFold(button, find('.ui-fold', group), !! search?.value || ! folded.has(group.dataset.uiNavGroup));
     });
     const closedTrees = new Set(read('closed-trees', []));
-    // On the rail a tree would push the icons below it down while peeking, so there it starts closed.
+    // On the rail trees start closed, or peeking would push the icons below them down.
     const syncTrees = () => all('[data-ui-tree-toggle]').forEach((button) => {
         const key = button.closest('[data-ui-nav-row]').dataset.uiNavKey;
         const open = collapsed() ? side.getAttribute('data-peek-tree') === key : ! closedTrees.has(key);
-        setFold(button, document.getElementById(button.getAttribute('aria-controls')) ?? find(`#${button.getAttribute('aria-controls')}`), !! search?.value || open);
+        setFold(button, find('#' + button.getAttribute('aria-controls')), !! search?.value || open);
     });
 
     /* Pins: the item itself moves, a <template> keeps its place */
-    // What has to move along with a row: the list below it, and the Livewire component they are in.
+    // A row moves together with its tree and its Livewire component.
     const unitOf = (row) => {
         const component = row.closest('[wire\\:id]');
         return component && component !== nav && nav.contains(component) ? component : row.closest('[data-ui-nav-branch]') ?? row;
@@ -117,7 +120,7 @@
             const offset = before.get(el) - el.getBoundingClientRect().top;
             if (! offset) return;
             const animation = el.animate([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-            // Rows that slide past the pointer pull the highlight along, so place it again at the end.
+            // Rows sliding past the pointer drag the highlight along.
             animation.onfinish = () => glide();
         });
     };
@@ -161,22 +164,19 @@
     let width = setWidth(Number(read('width', defaultWidth)) || defaultWidth);
     const saveWidth = (value) => write('width', width = setWidth(value));
 
-    /* Restore. Also runs on a page Livewire brings back from its cache, so it can't assume a clean start. */
-    side.removeAttribute('data-open');
-    side.removeAttribute('data-peek');
-    side.removeAttribute('data-ready');
+    /* Restore. Livewire can bring back a cached page, so first clear what that left behind. */
+    ['data-open', 'data-peek', 'data-ready'].forEach((name) => side.removeAttribute(name));
     side.toggleAttribute('data-collapsed', read('collapsed', false) === true);
-    pins.forEach((key) => { const row = rowFor(key); if (row) pin(row, true); });
+    pins.map(rowFor).filter(Boolean).forEach((row) => pin(row, true));
     all('[data-ui-pin][aria-pressed=true]').map(rowOf).filter((row) => ! pins.includes(row.dataset.uiNavKey)).forEach((row) => pin(row, false));
-    const currentGroup = find('.ui-nav-link[aria-current]', nav)?.closest('[data-ui-nav-group]')?.dataset.uiNavGroup;
-    folded.delete(currentGroup);
+    folded.delete(currentRow()?.closest('[data-ui-nav-group]')?.dataset.uiNavGroup);
     syncToggle();
     if (search) search.value = '';
     syncFolds();
     syncTrees();
     nav.scrollTop = read('scroll', 0, 'sessionStorage');
 
-    // Start the pill where the previous page left it, so it glides to the new page.
+    // The pill glides on from where the previous page left it.
     const last = read('pill', null, 'sessionStorage');
     if (last) Object.assign(pill.style, { transform: `translateY(${last[0]}px)`, height: last[1] + 'px', opacity: 1 });
     pill.setAttribute('data-current', '');
@@ -217,7 +217,6 @@
             });
         }
     });
-    // Folding moves the rows below it, so the pill has to follow once that is done.
     nav.addEventListener('transitionend', (event) => event.target.matches?.('.ui-fold') && glide());
     nav.addEventListener('pointerover', (event) => rowOf(event.target) && event.pointerType !== 'touch' && glide(rowOf(event.target)));
     nav.addEventListener('pointerleave', () => glide(currentRow()));
@@ -276,7 +275,7 @@
         });
     }
 
-    // The rest of the app comes after this script. These listeners outlive the sidebar when Livewire swaps the page.
+    // These listeners outlive the sidebar when Livewire swaps the page, so they clean up after themselves.
     const global = new AbortController();
     const listen = (target, type, handler) => target.addEventListener(type, (event) => side.isConnected ? handler(event) : global.abort(), { signal: global.signal });
     listen(document, 'click', (event) => {
@@ -285,8 +284,7 @@
     });
     listen(document, 'keydown', (event) => {
         if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || ! search) return;
-        const target = event.target;
-        if (target.isContentEditable || target.matches?.('input, textarea, select') || target.closest?.('[role=dialog], dialog')) return;
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea, select, [role=dialog], dialog')) return;
         event.preventDefault();
         if (phone.matches) setDrawer(true);
         peek(true);

@@ -42,5 +42,4 @@ return [
     'pin' => 'Bovenaan vastzetten',
     'resize_sidebar' => 'Breedte van de zijbalk',
     'show_items' => 'Items tonen',
-    'undo' => 'Ongedaan maken',
 ];

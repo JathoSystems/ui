@@ -1,16 +1,11 @@
-@php $own = $foldable ?? null; @endphp
-@aware(['foldable' => null])
+@aware(['foldable' => false])
 @props([
     'heading',
     'foldKey' => null,
     'foldable' => false,
 ])
 
-{{-- With `foldable` (here or on <x-ui::sidebar>) the heading opens and closes the group. --}}
-
 @php
-    // The value given here wins over the sidebar's.
-    $foldable = $own ?? $foldable;
     $foldKey ??= \Illuminate\Support\Str::slug(strip_tags((string) $heading));
 @endphp
 

@@ -1,5 +1,3 @@
-# Actions > Release > Run workflow. Checks main, then tags the next version and publishes it as a GitHub release.
-# Composer reads the version from the tag, so nothing else needs to be updated.
 name: Release
 
 on:

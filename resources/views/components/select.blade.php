@@ -9,19 +9,14 @@
 ])
 
 @php
-    $name ??= $attributes->wire('model')->value() ?: null;
-    $hasError = $name && $errors->has($name);
-    $fieldKey = $attributes->get('id') ?? $name ?? $label;
-    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
-    $describedBy = $describedId ? trim(($help ? "{$describedId}-help " : '').($hasError ? "{$describedId}-error" : '')) : '';
+    $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :described-id="$describedId">
+<x-ui::field :name="$state->name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :described-id="$state->id">
     <select
         {{ $attributes->merge([
-            'name' => $name,
-            'aria-invalid' => $hasError ? 'true' : null,
-            'aria-describedby' => $describedBy ?: null,
+            'name' => $state->name,
+            ...$state->aria(),
         ])->class([
             'ui-control mt-1 h-[42px] pr-8 cursor-pointer',
         ]) }}>

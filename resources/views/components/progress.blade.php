@@ -4,11 +4,6 @@
     'label' => null,
 ])
 
-{{--
-    Determinate:   <x-ui::progress :value="$uploaded" :max="$total" label="Uploading" />
-    Indeterminate: <x-ui::progress label="Loading" />
---}}
-
 @php
     $indeterminate = $value === null;
     $percent = $indeterminate || $max <= 0 ? 0 : max(0, min(100, $value / $max * 100));

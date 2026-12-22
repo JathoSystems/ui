@@ -10,10 +10,6 @@
 ])
 
 {{--
-    Floating sidebar for <x-ui::app>. Collapses to an icon rail, slides open when the pointer rests on the rail,
-    and becomes a drawer on phones. `pinnable` and `foldable` apply to every item and group inside it.
-    Width, pins, folded groups and the collapsed state are kept in the browser.
-
     <x-ui::sidebar :home="route('dashboard')" pinnable foldable>
         <x-slot:logo><x-app-logo /></x-slot:logo>
 

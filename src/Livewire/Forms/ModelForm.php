@@ -15,11 +15,8 @@ use Livewire\Form;
 use Throwable;
 
 /**
- * Generic create/update form for an Eloquent model.
- *
- * Edit mode is derived from the model passed to for(): an existing model is updated,
- * a class string or a new instance is created. The schema falls back to a formSchema()
- * method on the model; rules come from the schema and/or a formRules() method on the model.
+ * Creates or updates the model passed to for(). A model can define its form with formSchema(),
+ * formRules() and formGuarded().
  */
 class ModelForm extends Form
 {
@@ -35,7 +32,7 @@ class ModelForm extends Form
     public array $fields = [];
 
     /**
-     * Values of `hidden` schema fields. Kept server-side so the client can't change them.
+     * Values of `hidden` schema fields, locked so the client can't change them.
      *
      * @var array<string, mixed>
      */
@@ -112,8 +109,8 @@ class ModelForm extends Form
     public function rules(): array
     {
         $rules = [];
-
         $model = $this->modelClass ? new $this->modelClass : null;
+
         if ($model && method_exists($model, 'formRules')) {
             foreach ($model->formRules() as $name => $fieldRules) {
                 if ($this->isHiddenField($name)) {
@@ -130,7 +127,7 @@ class ModelForm extends Form
             }
         }
 
-        return array_map(fn (mixed $fieldRules): mixed => $this->replaceIdPlaceholder($fieldRules), $rules);
+        return array_map($this->replaceIdPlaceholder(...), $rules);
     }
 
     /**
@@ -205,9 +202,6 @@ class ModelForm extends Form
         return $model;
     }
 
-    /**
-     * Authorize the save against the model's policy, when one is registered.
-     */
     protected function authorize(Model $model): void
     {
         if (Gate::getPolicyFor($model) === null) {
@@ -293,8 +287,7 @@ class ModelForm extends Form
     }
 
     /**
-     * Only schema fields (or, without a schema, validated fields) are written, so a client adding extra keys
-     * to $data can't fill other attributes. isWritable() narrows this to fillable, non-denied attributes.
+     * Never taken from the keys of $data: the client controls those.
      *
      * @return list<string>
      */
@@ -307,9 +300,6 @@ class ModelForm extends Form
         return array_map(fn (string $key): string => Str::after($key, 'data.'), array_keys($this->rules()));
     }
 
-    /**
-     * Pick an input type for a fillable attribute from its database column (falls back to text).
-     */
     protected function guessFieldType(Model $model, string $name): string
     {
         try {
@@ -342,16 +332,10 @@ class ModelForm extends Form
 
     protected function replaceIdPlaceholder(mixed $rules): mixed
     {
-        $id = $this->modelId === null ? 'NULL' : (string) $this->modelId;
-
-        if (is_string($rules)) {
-            return str_replace('{id}', $id, $rules);
-        }
-
-        if (is_array($rules)) {
-            return array_map(fn (mixed $rule): mixed => is_string($rule) ? str_replace('{id}', $id, $rule) : $rule, $rules);
-        }
-
-        return $rules;
+        return match (true) {
+            is_string($rules) => str_replace('{id}', (string) ($this->modelId ?? 'NULL'), $rules),
+            is_array($rules) => array_map($this->replaceIdPlaceholder(...), $rules),
+            default => $rules,
+        };
     }
 }

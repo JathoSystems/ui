@@ -19,8 +19,6 @@ trait Toasts
     }
 
     /**
-     * Shows a toast after a redirect (the next full page load).
-     *
      * @param  'success'|'error'|'warning'|'info'  $variant
      */
     public function toastAfterRedirect(string $message, string $variant = 'success'): void

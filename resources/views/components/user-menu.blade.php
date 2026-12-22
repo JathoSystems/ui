@@ -5,8 +5,6 @@
 ])
 
 {{--
-    Signed-in user with a menu. The slot holds the menu's links and buttons.
-
     <x-ui::user-menu :name="$user->name" :email="$user->email" :initials="$user->initials()">
         <x-ui::button color="ghost" :href="route('settings.profile')" class="w-full justify-start">Profile</x-ui::button>
     </x-ui::user-menu>

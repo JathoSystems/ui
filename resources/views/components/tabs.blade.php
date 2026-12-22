@@ -3,7 +3,6 @@
 ])
 
 {{--
-    Usage example:
     <x-ui::tabs default="editions">
         <x-slot:list>
             <x-ui::tabs.tab name="editions">Edities</x-ui::tabs.tab>
@@ -27,7 +26,7 @@
             setTimeout(() => this.animateInk = true, 50);
         },
         syncInk() {
-            const tab = Array.from(this.$refs.tablist.querySelectorAll('[role=tab]')).find(t => t.dataset.tab === this.active);
+            const tab = this.tabs().find(t => t.dataset.tab === this.active);
             this.ink = tab ? { x: tab.offsetLeft, y: tab.offsetTop + tab.offsetHeight - 1, w: tab.offsetWidth } : null;
         },
         tabs() {

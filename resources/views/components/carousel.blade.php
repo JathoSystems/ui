@@ -12,7 +12,7 @@
     </x-ui::carousel>
 
     per-view: 1 | 2 | 3   gap: none | sm | md | lg   nav: dots | thumbnails | none
-    autoplay: interval in ms, 0 is off. Pauses on hover, focus, a hidden tab and reduced motion, and gets a pause button.
+    autoplay: interval in ms
 --}}
 
 @php

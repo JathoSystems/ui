@@ -33,7 +33,6 @@
         default => null,
     };
 
-    // Without a preset, reserve the media's own ratio so the layout doesn't jump while loading.
     $ratioStyle = ! $aspectClass && $width && $height ? "aspect-ratio: {$width} / {$height};" : null;
 
     $fillClasses = $aspectClass || $ratioStyle

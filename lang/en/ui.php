@@ -42,5 +42,4 @@ return [
     'pin' => 'Pin to top',
     'resize_sidebar' => 'Sidebar width',
     'show_items' => 'Show items',
-    'undo' => 'Undo',
 ];

@@ -6,12 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * Create/update form for a model, driven by its schema.
- *
- *   <livewire:ui::easy-form :model-class="Post::class" />                  create
- *   <livewire:ui::easy-form :model-class="Post::class" :model="$post" />   edit (implied because $post exists)
- *
- * The schema comes from the `schema` prop or the model's formSchema().
+ * Like ui::model-form, with room for your own fields and buttons. Creates a model when `model` is left out.
  *
  *   <livewire:ui::easy-form :model-class="Post::class" :model="$post">
  *       <div class="grid grid-cols-2 gap-4">

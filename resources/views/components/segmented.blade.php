@@ -9,18 +9,10 @@
     'ariaLabel' => null,
 ])
 
-{{--
-    <x-ui::segmented label="Columns" wire:model.live="settings.columns" :options="[2 => '2', 3 => '3', 4 => '4']" />
---}}
-
 @php
-    $name ??= $attributes->wire('model')->value() ?: null;
-    $radioName = $name ?? 'segmented-'.uniqid();
+    $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
+    $radioName = $state->name ?? 'segmented-'.uniqid();
     $groupLabel = $label ?? $ariaLabel;
-    $hasError = $name && $errors->has($name);
-    $fieldKey = $attributes->get('id') ?? $name ?? $label;
-    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
-    $describedBy = $describedId ? trim(($help ? "{$describedId}-help " : '').($hasError ? "{$describedId}-error" : '')) : '';
 
     $optionSize = match ($size) {
         'lg' => 'px-4 py-2.5 text-sm',
@@ -28,10 +20,10 @@
     };
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$describedId">
+<x-ui::field :name="$state->name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$state->id">
     <div role="radiogroup" @if ($groupLabel) aria-label="{{ $groupLabel }}" @endif
-        @if ($hasError) aria-invalid="true" @endif
-        @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+        @if ($state->hasError) aria-invalid="true" @endif
+        @if ($state->describedBy) aria-describedby="{{ $state->describedBy }}" @endif
         x-data="{
             thumb: null,
             animate: false,
@@ -47,7 +39,6 @@
             'inline-flex w-fit flex-wrap' => ! $fill,
             'grid w-full grid-flow-col auto-cols-fr' => $fill,
         ])>
-        {{-- Sliding thumb behind the checked option --}}
         <span aria-hidden="true" x-show="thumb"
             :style="thumb && `transform: translate(${thumb.x}px, ${thumb.y}px); width: ${thumb.w}px; height: ${thumb.h}px`"
             :class="animate && 'transition-[transform,width,height] duration-[420ms] ease-spring motion-reduce:transition-none'"

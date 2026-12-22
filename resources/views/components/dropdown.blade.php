@@ -25,9 +25,7 @@
             },
             updatePosition() {
                 const rect = this.$refs.trigger.getBoundingClientRect();
-                const dropdownEl = this.$refs.dropdown;
-                const dropdownHeight = dropdownEl ? dropdownEl.offsetHeight : 200;
-                const dropdownWidth = dropdownEl ? dropdownEl.offsetWidth : 192;
+                const { offsetHeight: dropdownHeight, offsetWidth: dropdownWidth } = this.$refs.dropdown;
                 const spaceBelow = window.innerHeight - rect.bottom;
                 const spaceAbove = rect.top;
 
@@ -76,11 +74,11 @@
             x-show="open"
             x-ref="dropdown"
             x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
-            x-transition:enter-start="opacity-0 transform scale-95"
-            x-transition:enter-end="opacity-100 transform scale-100"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
             x-transition:leave="transition ease-in duration-150 motion-reduce:transition-none"
-            x-transition:leave-start="opacity-100 transform scale-100"
-            x-transition:leave-end="opacity-0 transform scale-95"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
             :style="{ position: 'fixed', top: dropdownTop, left: dropdownLeft, right: dropdownRight, zIndex: 200 }"
             {{ $attributes->merge(['class' => 'p-2 bg-white dark:bg-zinc-800 rounded-lg shadow-xl border border-gray-200 dark:border-zinc-700']) }}
             style="display: none;"

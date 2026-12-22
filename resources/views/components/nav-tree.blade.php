@@ -7,8 +7,7 @@
 ])
 
 {{--
-    List below a nav item. With a `handler` (a Livewire method) the items can be reordered, see <x-ui::sortable>.
-    Lists that share a `group` also take each other's items; the handler then gets the target's `group-id` as well.
+    `handler`, `group` and `group-id` work as in <x-ui::sortable>.
 
     @foreach ($pages as $page)
         <x-ui::nav-tree :heading="$page->title" handler="move" group="projects" :group-id="$page->id" wire:key="page-{{ $page->id }}">

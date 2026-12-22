@@ -3,14 +3,6 @@
     'gap' => 'md',
 ])
 
-{{--
-    <x-ui::masonry columns="3" gap="md">
-        <x-ui::masonry.item><x-ui::media ... /></x-ui::masonry.item>
-    </x-ui::masonry>
-
-    columns: 2 | 3 | 4   gap: none | sm | md | lg
---}}
-
 @php
     $columnClasses = match ((int) $columns) {
         2 => 'columns-1 sm:columns-2',

@@ -5,11 +5,9 @@
 ])
 
 {{--
-    Admin shell: skip link, sidebar, phone header, main content and toasts. Goes directly inside <body>.
-
     <x-ui::app>
         <x-slot:sidebar><x-sidebar /></x-slot:sidebar>
-        <x-slot:header>Shown next to the menu button on phones</x-slot:header>
+        <x-slot:header>Next to the menu button on phones</x-slot:header>
 
         {{ $slot }}
     </x-ui::app>

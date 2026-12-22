@@ -4,9 +4,6 @@
 ])
 
 {{--
-    For a sortable column, pass the current direction
-    (null when sorted on another column) and the click action:
-
     <x-ui::table.heading sortable :direction="$sortBy === 'name' ? $sortDirection : null" wire:click="sort('name')">Naam</x-ui::table.heading>
 --}}
 <th scope="col"
@@ -15,7 +12,7 @@
     @if ($sortable)
         <button type="button" {{ $attributes->except('class')->class('group -mx-2 -my-1.5 inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 uppercase tracking-wider cursor-pointer transition-colors duration-150 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500') }}>
             {{ $slot }}
-            {{-- One chevron that rotates between directions (kept in the DOM so Livewire morphs animate it) --}}
+            {{-- Always in the DOM, so Livewire animates the change --}}
             <x-lucide-chevron-up @class([
                 'size-3.5 transition-[rotate,opacity] duration-300 ease-spring motion-reduce:transition-none',
                 'rotate-180' => $direction === 'desc',

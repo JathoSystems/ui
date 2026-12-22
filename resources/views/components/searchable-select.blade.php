@@ -9,14 +9,10 @@
 ])
 
 @php
-    $name ??= $attributes->wire('model')->value() ?: null;
+    $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
     $placeholder ??= __('ui::ui.search');
     $accessibleLabel = $label ?? $attributes->get('aria-label');
-    $hasError = $name && $errors->has($name);
-    $fieldKey = $attributes->get('id') ?? $name ?? $label;
-    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
-    $helpId = $help && $describedId ? "{$describedId}-help" : null;
-    $invalidDescribedBy = $describedId ? trim("{$helpId} {$describedId}-error") : null;
+    $invalidDescribedBy = trim("{$state->helpId} {$state->errorId}") ?: null;
 
     $formattedOptions = collect($options)
         ->map(fn ($optionLabel, $optionValue) => ['value' => (string) $optionValue, 'label' => (string) $optionLabel])
@@ -24,8 +20,8 @@
         ->all();
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :wraps-control="false" :described-id="$describedId"
-    wire:key="searchable-select-{{ $name }}-{{ md5(json_encode($formattedOptions)) }}">
+<x-ui::field :name="$state->name" :label="$label" :help="$help" :required="$attributes->has('required')" :class="$containerClass" :wraps-control="false" :described-id="$state->id"
+    wire:key="searchable-select-{{ $state->name }}-{{ md5(json_encode($formattedOptions)) }}">
     <div
         wire:ignore
         class="relative mt-1"
@@ -34,7 +30,7 @@
             search: '',
             activeValue: null,
             panelWidth: 0,
-            invalid: @js($hasError),
+            invalid: @js($state->hasError),
             selectedValue: @js($value !== null ? (string) $value : ''),
             options: @js($formattedOptions),
             placeholder: @js($placeholder),
@@ -102,8 +98,8 @@
         @click.outside="close()"
         @keydown.escape="if (open) { $event.stopPropagation(); close(); $refs.trigger.focus(); }"
     >
-        @if ($name)
-            <input type="hidden" name="{{ $name }}" :value="selectedValue ?? ''">
+        @if ($state->name)
+            <input type="hidden" name="{{ $state->name }}" :value="selectedValue ?? ''">
         @endif
 
         <button
@@ -115,7 +111,7 @@
             aria-haspopup="listbox"
             :aria-controls="$id('ui-listbox')"
             :aria-invalid="invalid"
-            :aria-describedby="invalid ? @js($invalidDescribedBy) : @js($helpId)"
+            :aria-describedby="invalid ? @js($invalidDescribedBy) : @js($state->helpId)"
             @if ($accessibleLabel) :aria-label="@js($accessibleLabel.': ') + selectedLabel" @endif
             class="ui-control h-[42px] text-left flex items-center justify-between cursor-pointer"
         >

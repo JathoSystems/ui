@@ -7,22 +7,13 @@
     'containerClass' => '',
 ])
 
-{{--
-    Livewire:   <x-ui::dropzone wire:model="uploads" multiple accept="image/*,video/*" label="Media" />
-    Plain form: <x-ui::dropzone name="cover_image" accept="image/*" label="Cover" />
---}}
-
 @php
+    $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
     $inputName = $name ? ($multiple && ! str_ends_with($name, '[]') ? $name.'[]' : $name) : null;
-    $name ??= $attributes->wire('model')->value() ?: null;
-    $inputId = 'dropzone-'.md5(($name ?? '').uniqid());
-    $hasError = $name && $errors->has($name);
-    $fieldKey = $attributes->get('id') ?? $name ?? $label;
-    $describedId = $fieldKey ? 'ui-field-'.md5($fieldKey.'|'.(isset($__livewire) ? $__livewire->getId() : '')) : null;
-    $describedBy = $describedId ? trim(($help ? "{$describedId}-help " : '').($hasError ? "{$describedId}-error" : '')) : '';
+    $inputId = 'dropzone-'.md5($state->name.uniqid());
 @endphp
 
-<x-ui::field :name="$name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$describedId">
+<x-ui::field :name="$state->name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$state->id">
     <div
         x-data="{
             dragging: false,
@@ -66,8 +57,7 @@
             @if ($multiple) multiple @endif
             @if ($accept) accept="{{ $accept }}" @endif
             {{ $attributes->except(['multiple', 'accept'])->merge([
-                'aria-invalid' => $hasError ? 'true' : null,
-                'aria-describedby' => $describedBy ?: null,
+                ...$state->aria(),
             ])->class('peer sr-only top-0 left-0') }}>
 
         <label for="{{ $inputId }}"

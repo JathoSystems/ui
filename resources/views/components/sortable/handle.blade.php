@@ -2,11 +2,18 @@
     x-data="{
         move(step) {
             const item = $el.closest('[wire\\:sort\\:item]'), list = item.parentElement, key = item.getAttribute('wire:sort:item');
-            const items = [...list.querySelectorAll(':scope > [wire\\:sort\\:item]')], position = items.indexOf(item) + step;
-            if (! items[position]) return;
+            const itemsIn = (target) => [...target.querySelectorAll(':scope > [wire\\:sort\\:item]')];
+            const group = list.getAttribute('wire:sort:group');
+            const lists = group ? [...$root.closest('[wire\\:id]').querySelectorAll(`[wire\\:sort\\:group='${group}']`)] : [list];
+            let target = list, position = itemsIn(list).indexOf(item) + step;
+            if (! itemsIn(list)[position]) {
+                target = lists[lists.indexOf(list) + step];
+                if (! target) return;
+                position = step > 0 ? 0 : itemsIn(target).length;
+            }
 
-            $wire.call(list.getAttribute('wire:sort'), key, position).then(() => $nextTick(() => {
-                if ([$el, document.body].includes(document.activeElement)) list.querySelector(`:scope > [wire\\:sort\\:item='${key}'] [wire\\:sort\\:handle]`)?.focus();
+            $wire.call(target.getAttribute('wire:sort'), key, position, ...(group ? [target.getAttribute('wire:sort:group-id')] : [])).then(() => $nextTick(() => {
+                if ([$el, document.body].includes(document.activeElement)) document.querySelector(`[wire\\:sort='${target.getAttribute('wire:sort')}'] > [wire\\:sort\\:item='${key}'] [wire\\:sort\\:handle]`)?.focus();
             }));
         },
     }"

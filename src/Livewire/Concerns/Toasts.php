@@ -6,13 +6,15 @@ trait Toasts
 {
     /**
      * @param  'success'|'error'|'warning'|'info'  $variant
+     * @param  array{label: string, event: string, params?: array<string, mixed>}|null  $action  A button in the toast that dispatches the event
      */
-    public function toast(string $message, string $variant = 'success', ?int $duration = null): void
+    public function toast(string $message, string $variant = 'success', ?int $duration = null, ?array $action = null): void
     {
         $this->dispatch('toast', ...array_filter([
             'message' => $message,
             'variant' => $variant,
             'duration' => $duration,
+            'action' => $action,
         ], fn (mixed $value): bool => $value !== null));
     }
 

@@ -1,0 +1,91 @@
+# Actions > Release > Run workflow. Checks main, then tags the next version and publishes it as a GitHub release.
+# Composer reads the version from the tag, so nothing else needs to be updated.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version goes up
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { laravel: 12, testbench: 10, php: '8.2' }
+          - { laravel: 13, testbench: 11, php: '8.4' }
+    name: Laravel ${{ matrix.laravel }}, PHP ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - run: composer validate --strict
+
+      - name: Install
+        run: composer require --dev --no-interaction --no-progress "orchestra/testbench:^${{ matrix.testbench }}"
+
+      - name: Compile every Blade view
+        run: |
+          cat > testbench.yaml <<'YAML'
+          providers:
+            - Livewire\LivewireServiceProvider
+            - MallardDuck\LucideIcons\BladeLucideIconsServiceProvider
+            - JathoSystems\Ui\UiServiceProvider
+          YAML
+          vendor/bin/testbench view:cache
+
+      - name: Check PHP syntax
+        run: |
+          find src lang vendor/orchestra/testbench-core/laravel/storage/framework/views -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l > lint.txt || { grep -v '^No syntax errors' lint.txt; exit 1; }
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Releases are made from main, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+
+          latest=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          if [ "$(git rev-list --count "$latest..HEAD")" -eq 0 ]; then
+            echo "::error::Nothing has changed since $latest."
+            exit 1
+          fi
+
+          IFS=. read -r major minor patch <<< "${latest#v}"
+          case "$BUMP" in
+            major) next="v$((major + 1)).0.0" ;;
+            minor) next="v$major.$((minor + 1)).0" ;;
+            patch) next="v$major.$minor.$((patch + 1))" ;;
+          esac
+
+          gh release create "$next" --target "$GITHUB_SHA" --title "$next" --generate-notes --notes-start-tag "$latest"
+          echo "Released **$next** (was $latest)." >> "$GITHUB_STEP_SUMMARY"

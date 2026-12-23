@@ -119,7 +119,7 @@
             @if ($accessibleLabel) :aria-label="@js($accessibleLabel.': ') + selectedLabel" @endif
             class="ui-control h-[42px] text-left flex items-center justify-between cursor-pointer"
         >
-            <span x-text="selectedLabel" :class="selected || 'text-gray-500 dark:text-zinc-400'" class="truncate"></span>
+            <span x-text="selectedLabel" :class="selected ? '' : 'text-gray-500 dark:text-zinc-400'" class="truncate"></span>
             <x-lucide-chevrons-up-down class="size-4 shrink-0 ml-2 text-gray-500 dark:text-zinc-400" aria-hidden="true" />
         </button>
 

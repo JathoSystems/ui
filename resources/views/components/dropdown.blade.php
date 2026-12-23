@@ -64,7 +64,6 @@
                 if (! control) return;
                 const expanded = this.open ? 'true' : 'false';
                 if (control.getAttribute('aria-expanded') !== expanded) control.setAttribute('aria-expanded', expanded);
-                if (! control.hasAttribute('aria-haspopup')) control.setAttribute('aria-haspopup', 'true');
             },
             items() {
                 return [...this.$refs.dropdown.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex=\'-1\'])')].filter(el => el.offsetParent);
@@ -72,6 +71,7 @@
             move(event, step) {
                 if (event.target.closest('input, textarea, select, [role=combobox], [role=listbox]')) return;
                 event.preventDefault();
+                event.stopPropagation();
                 if (! this.open) return this.openDropdown(step < 0 ? -1 : 0);
                 const items = this.items();
                 if (! items.length) return;

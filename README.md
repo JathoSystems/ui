@@ -94,5 +94,6 @@ Icons are [Lucide](https://lucide.dev/icons) names, such as `house` or `settings
 
 - **Dark mode** follows Tailwind's `dark:` variant. By default that is the visitor's system setting.
 - **Translations** ship in English and Dutch and follow your app's locale.
+- **Forms skip the browser's own validation:** `<x-ui::form>` shows your server-side errors under the fields instead of the browser's pop-ups, so validate everything in your component. Add `native` to a form to get the browser checks back.
 - **Changing a component:** publish the views with `php artisan vendor:publish --tag=ui-views`, or the texts with `--tag=ui-lang`, and edit the copies in your app.
 - **Usage examples** sit in a comment at the top of most component files in `resources/views/components`.

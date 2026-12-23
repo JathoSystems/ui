@@ -11,7 +11,7 @@
 
 @php
     $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
-    $radioName = $state->name ?? $state->id ?? 'segmented-'.uniqid();
+    $radioName = $state->name ?? 'segmented-'.uniqid();
     $groupLabel = $label ?? $ariaLabel;
 
     $optionSize = match ($size) {

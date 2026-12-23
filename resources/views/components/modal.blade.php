@@ -50,10 +50,10 @@
 
         <div x-show="open"
              x-trap.noscroll="trapped"
-             x-effect="trapped && $nextTick(() => {
+             x-effect="trapped && setTimeout(() => {
                  if ($el.querySelector('[autofocus]') || ! matchMedia('(hover: hover) and (pointer: fine)').matches) return;
                  $el.querySelector('[data-ui-modal-body]')?.querySelector(':is(input:not([type=hidden]), select, textarea, button.ui-control):not([disabled])')?.focus();
-             })"
+             }, 50)"
              role="dialog"
              aria-modal="true"
              @if ($title) aria-label="{{ $title }}" @endif

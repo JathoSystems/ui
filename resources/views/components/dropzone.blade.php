@@ -10,7 +10,9 @@
 @php
     $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
     $inputName = $name ? ($multiple && ! str_ends_with($name, '[]') ? $name.'[]' : $name) : null;
-    $inputId = 'dropzone-'.md5($state->name.uniqid());
+    // Stable between renders, or Livewire swaps the input and its upload events are lost.
+    $inputId = $attributes->get('id') ?? ($state->id ? $state->id.'-input' : 'dropzone-'.uniqid());
+    $model = $attributes->wire('model')->value();
 @endphp
 
 <x-ui::field :name="$state->name" :label="$label" :help="$help" :class="$containerClass" :wraps-control="false" :described-id="$state->id">
@@ -35,6 +37,15 @@
                     preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
                 }))
             },
+            remove(index) {
+                const input = this.$refs.input
+                const rest = new DataTransfer()
+                Array.from(input.files).forEach((file, i) => i !== index && rest.items.add(file))
+                input.files = rest.files
+                if (rest.files.length || ! @js((bool) $model)) return input.dispatchEvent(new Event('change', { bubbles: true }))
+                this.select(input)
+                this.$wire.set(@js($model), @js($multiple ? [] : null))
+            },
             formatSize(bytes) {
                 if (bytes < 1024) return bytes + ' B'
                 if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' kB'
@@ -56,7 +67,7 @@
             @if ($inputName) name="{{ $inputName }}" @endif
             @if ($multiple) multiple @endif
             @if ($accept) accept="{{ $accept }}" @endif
-            {{ $attributes->except(['multiple', 'accept'])->merge([
+            {{ $attributes->except(['multiple', 'accept', 'id'])->merge([
                 ...$state->aria(),
             ])->class('peer sr-only top-0 left-0') }}>
 
@@ -80,6 +91,10 @@
                     <span x-show="! file.preview" class="shrink-0 opacity-60"><x-lucide-file class="size-4" /></span>
                     <span class="flex-1 truncate text-left" x-text="file.name"></span>
                     <span class="shrink-0 text-xs opacity-60" x-text="file.size"></span>
+                    <button type="button" @click="remove(index)" :aria-label="@js(__('ui::ui.remove')) + ': ' + file.name" title="{{ __('ui::ui.remove') }}"
+                        class="-mr-1 grid size-7 shrink-0 place-items-center rounded-md text-gray-600 dark:text-gray-400 cursor-pointer transition-colors hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-gray-900 dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                        <x-lucide-x class="size-4" aria-hidden="true" />
+                    </button>
                 </li>
             </template>
         </ul>

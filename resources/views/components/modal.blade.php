@@ -50,6 +50,10 @@
 
         <div x-show="open"
              x-trap.noscroll="trapped"
+             x-effect="trapped && $nextTick(() => {
+                 if ($el.querySelector('[autofocus]') || ! matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                 $el.querySelector('[data-ui-modal-body]')?.querySelector(':is(input:not([type=hidden]), select, textarea, button.ui-control):not([disabled])')?.focus();
+             })"
              role="dialog"
              aria-modal="true"
              @if ($title) aria-label="{{ $title }}" @endif
@@ -65,21 +69,21 @@
             @isset($header)
                 {{ $header }}
             @elseif ($title || $closable)
-                <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-200 dark:border-zinc-700">
+                <div class="sticky top-0 z-10 flex items-center justify-between gap-4 rounded-t-2xl px-5 py-4 border-b border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800">
                     @if ($title)
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h2>
+                        <h2 class="min-w-0 text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h2>
                     @endif
 
                     @if ($closable)
                         <button type="button" @click="closeModal()" aria-label="{{ __('ui::ui.close') }}"
-                                class="-mr-1.5 grid size-8 place-items-center rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 active:scale-[.92] transition-[color,background-color,transform] duration-150 motion-reduce:transition-none cursor-pointer">
-                            <x-lucide-x class="size-5" />
+                                class="-mr-1.5 grid size-8 place-items-center rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 active:scale-[.92] transition-[color,background-color,transform] duration-150 motion-reduce:transition-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                            <x-lucide-x class="size-5" aria-hidden="true" />
                         </button>
                     @endif
                 </div>
             @endisset
 
-            <div class="p-5">
+            <div data-ui-modal-body class="p-5">
                 {{ $slot }}
             </div>
         </div>

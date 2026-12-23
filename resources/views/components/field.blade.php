@@ -11,7 +11,7 @@
 <div data-ui-field {{ $attributes->class('mb-2') }}>
     <{{ $wrapsControl ? 'label' : 'div' }} @class(['flex flex-col', 'flex-row-reverse justify-end items-center gap-2' => $inline])>
         @if ($label)
-            <span class="font-medium text-black dark:text-white">
+            <span class="text-sm font-medium text-black dark:text-white">
                 {{ $label }}
                 @if ($required)
                     <span class="text-red-600 dark:text-red-400">*</span>

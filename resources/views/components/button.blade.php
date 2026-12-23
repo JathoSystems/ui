@@ -27,7 +27,8 @@
     $classes = "btn-base {$colorClasses} {$sizeClasses} disabled:opacity-60 disabled:cursor-not-allowed data-loading:opacity-75 data-loading:pointer-events-none";
 
     $showSpinner = ! $href && $type === 'submit';
-    $hasLeadingIcon = $showSpinner && str_starts_with(ltrim((string) $slot), '<svg');
+    // Inside Livewire the slot starts with comment markers.
+    $hasLeadingIcon = $showSpinner && preg_match('/^(?:\s|<!--.*?-->)*<svg/s', (string) $slot) === 1;
 
     $rippleAttributes = [];
     if ($ripple) {

@@ -10,7 +10,8 @@
 
 @php
     $state = new \JathoSystems\Ui\View\FieldState($attributes, $errors, $name, $label, $help, $__livewire ?? null);
-    $placeholder ??= __('ui::ui.search');
+    $placeholder ??= __('ui::ui.choose');
+    $searchLabel = __('ui::ui.search');
     $accessibleLabel = $label ?? $attributes->get('aria-label');
     $invalidDescribedBy = trim("{$state->helpId} {$state->errorId}") ?: null;
 
@@ -38,8 +39,11 @@
                 const field = this.$root.closest('[data-ui-field]');
                 new MutationObserver(() => this.invalid = field.querySelector(':scope > [data-ui-error]') !== null).observe(field, { childList: true });
             },
+            get selected() {
+                return this.options.find(o => o.value === this.normalize(this.selectedValue)) ?? null;
+            },
             get selectedLabel() {
-                return this.options.find(o => o.value === this.normalize(this.selectedValue))?.label ?? this.placeholder;
+                return this.selected?.label ?? this.placeholder;
             },
             get hasMatches() {
                 return this.options.some(o => this.matches(o.label));
@@ -115,7 +119,7 @@
             @if ($accessibleLabel) :aria-label="@js($accessibleLabel.': ') + selectedLabel" @endif
             class="ui-control h-[42px] text-left flex items-center justify-between cursor-pointer"
         >
-            <span x-text="selectedLabel" class="truncate text-sm"></span>
+            <span x-text="selectedLabel" :class="selected || 'text-gray-500 dark:text-zinc-400'" class="truncate"></span>
             <x-lucide-chevrons-up-down class="size-4 shrink-0 ml-2 text-gray-500 dark:text-zinc-400" aria-hidden="true" />
         </button>
 
@@ -146,13 +150,13 @@
                     aria-expanded="true"
                     :aria-controls="$id('ui-listbox')"
                     :aria-activedescendant="activeOptionId()"
-                    aria-label="{{ $accessibleLabel ? $accessibleLabel.': '.$placeholder : $placeholder }}"
+                    aria-label="{{ $accessibleLabel ? $accessibleLabel.': '.$searchLabel : $searchLabel }}"
                     autocomplete="off"
-                    placeholder="{{ $placeholder }}"
-                    class="ui-control h-9 text-sm"
+                    placeholder="{{ $searchLabel }}"
+                    class="ui-control ui-control-inner h-9"
                 >
             </div>
-            <div x-ref="list" role="listbox" :id="$id('ui-listbox')" aria-label="{{ $accessibleLabel ?? $placeholder }}" class="max-h-48 overflow-y-auto">
+            <div x-ref="list" role="listbox" :id="$id('ui-listbox')" aria-label="{{ $accessibleLabel ?? $searchLabel }}" class="max-h-48 overflow-y-auto">
                 @foreach ($formattedOptions as $option)
                     <div
                         role="option"

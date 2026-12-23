@@ -173,7 +173,8 @@
 
     /* Restore. Livewire can bring back a cached page, so first clear what that left behind. */
     ['data-open', 'data-peek', 'data-ready'].forEach((name) => side.removeAttribute(name));
-    side.toggleAttribute('data-collapsed', read('collapsed', false) === true);
+    // Until someone chooses, a tablet starts on the rail: the full panel would take a third of it.
+    side.toggleAttribute('data-collapsed', read('collapsed', matchMedia('(width < 64rem)').matches) === true);
     pins.map(rowFor).filter(Boolean).forEach((row) => pin(row, true));
     all('[data-ui-pin][aria-pressed=true]').map(rowOf).filter((row) => ! pins.includes(row.dataset.uiNavKey)).forEach((row) => pin(row, false));
     folded.delete(currentRow()?.closest('[data-ui-nav-group]')?.dataset.uiNavGroup);

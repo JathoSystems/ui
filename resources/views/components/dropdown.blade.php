@@ -1,4 +1,17 @@
-@props(['trigger', 'triggerClass' => ''])
+@props(['trigger', 'triggerClass' => '', 'align' => null])
+
+{{--
+    align: start | end   shrinks the trigger to its content and lines the panel up with that side.
+    Left out, the trigger fills its container.
+--}}
+
+@php
+    $alignClasses = match ($align) {
+        'start' => 'w-fit max-w-full',
+        'end' => 'w-fit max-w-full ml-auto',
+        default => '',
+    };
+@endphp
 
 <div>
     <div
@@ -35,7 +48,7 @@
                     this.dropdownTop = rect.bottom + 'px';
                 }
 
-                if (rect.left + dropdownWidth > window.innerWidth) {
+                if (@js($align === 'end') ? rect.right - dropdownWidth >= 0 : rect.left + dropdownWidth > window.innerWidth) {
                     this.dropdownLeft = 'auto';
                     this.dropdownRight = (window.innerWidth - rect.right) + 'px';
                 } else {
@@ -51,10 +64,28 @@
                 if (! control) return;
                 const expanded = this.open ? 'true' : 'false';
                 if (control.getAttribute('aria-expanded') !== expanded) control.setAttribute('aria-expanded', expanded);
+                if (! control.hasAttribute('aria-haspopup')) control.setAttribute('aria-haspopup', 'true');
             },
-            openDropdown() {
+            items() {
+                return [...this.$refs.dropdown.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex=\'-1\'])')].filter(el => el.offsetParent);
+            },
+            move(event, step) {
+                if (event.target.closest('input, textarea, select, [role=combobox], [role=listbox]')) return;
+                event.preventDefault();
+                if (! this.open) return this.openDropdown(step < 0 ? -1 : 0);
+                const items = this.items();
+                if (! items.length) return;
+                const current = items.indexOf(document.activeElement);
+                const next = step === 'first' ? 0 : step === 'last' ? items.length - 1
+                    : current === -1 ? (step > 0 ? 0 : items.length - 1) : (current + step + items.length) % items.length;
+                items[next].focus();
+            },
+            openDropdown(focusItem = null) {
                 this.open = true;
-                this.$nextTick(() => this.updatePosition());
+                this.$nextTick(() => {
+                    this.updatePosition();
+                    if (focusItem !== null) this.items().at(focusItem)?.focus({ preventScroll: true });
+                });
             },
             closeDropdown(returnFocus = false) {
                 this.open = false;
@@ -63,10 +94,14 @@
         }"
         @click.outside="closeDropdown()"
         @keydown.escape="if (open) { $event.stopPropagation(); closeDropdown(true); }"
+        @keydown.arrow-down="move($event, 1)"
+        @keydown.arrow-up="move($event, -1)"
+        @keydown.home="open && move($event, 'first')"
+        @keydown.end="open && move($event, 'last')"
         @focusout="if (open && $event.relatedTarget && ! $el.contains($event.relatedTarget)) closeDropdown()"
         @modal:opened.window="closeDropdown()"
     >
-        <div x-ref="trigger" @click="open ? closeDropdown() : openDropdown()" class="cursor-pointer {{ $triggerClass }}">
+        <div x-ref="trigger" @click="open ? closeDropdown() : openDropdown($event.detail === 0 ? 0 : null)" class="cursor-pointer {{ $alignClasses }} {{ $triggerClass }}">
             {{ $trigger }}
         </div>
 

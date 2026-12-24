@@ -5,7 +5,13 @@
     'submit' => 'save',
     'editing' => null,
     'cancel' => true,
+    'native' => false,
 ])
+
+{{--
+    Fields report their errors the same way after a submit. `native` brings back the browser's own
+    "Please fill out this field" bubbles, which custom controls such as the searchable select can't show.
+--}}
 
 @php
     $fields ??= $schema !== null ? \JathoSystems\Ui\Livewire\Forms\FormSchema::normalize($schema) : [];
@@ -16,7 +22,7 @@
     };
 @endphp
 
-<form wire:submit="{{ $submit }}"
+<form wire:submit="{{ $submit }}" @unless ($native) novalidate @endunless
     x-on:submit="const s = $event.submitter; if (s) { const o = new MutationObserver(() => { if (s.disabled) return; o.disconnect(); if (document.activeElement === document.body) ($el.querySelector('[data-ui-field]:has(> [data-ui-error]) :is(.ui-control, input:not([type=hidden]), select, textarea, button)') ?? s).focus(); }); o.observe(s, { attributes: true, attributeFilter: ['disabled'] }); }"
     {{ $attributes }}>
     @if ($slot->hasActualContent())
@@ -45,7 +51,7 @@
 
                 @case('searchable-select')
                     <x-ui::searchable-select :name="$model" :label="$field['label']" :help="$field['help']" :options="$field['options']"
-                        :placeholder="$field['placeholder'] ?? __('ui::ui.search')" wire:model="{{ $model }}" :attributes="$extraAttributes" />
+                        :placeholder="$field['placeholder']" wire:model="{{ $model }}" :attributes="$extraAttributes" />
                     @break
 
                 @case('checkbox')

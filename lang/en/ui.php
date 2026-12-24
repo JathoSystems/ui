@@ -42,4 +42,6 @@ return [
     'pin' => 'Pin to top',
     'resize_sidebar' => 'Sidebar width',
     'show_items' => 'Show items',
+    'choose' => 'Choose...',
+    'remove' => 'Remove',
 ];

@@ -5,7 +5,15 @@
     $groupClasses = 'hover:translate-y-0 focus-visible:z-10 -ml-px first:ml-0';
 @endphp
 
-<div>
+{{-- The list scrolls inside <x-ui::app>, so Livewire's own scroll to the top of the window does nothing. --}}
+<div x-data="{
+    toTop() {
+        const list = $el.closest('[wire\\:id]') ?? $el;
+        if (list.getBoundingClientRect().top >= 0) return;
+        list.style.scrollMarginTop = '5rem';
+        list.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    },
+}">
     @if ($paginator->hasPages())
         <nav aria-label="{{ __('ui::ui.pagination') }}" class="mt-4">
             <div class="flex justify-between flex-1 sm:hidden">
@@ -15,14 +23,14 @@
                     </span>
                 @else
                     <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $linkClasses }}"
-                        wire:click.prevent="previousPage('{{ $pageName }}')">
+                        wire:click.prevent="previousPage('{{ $pageName }}')" x-on:click="toTop()">
                         <x-lucide-arrow-left class="size-5" /> {{ __('ui::ui.previous') }}
                     </a>
                 @endif
 
                 @if ($paginator->hasMorePages())
                     <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $linkClasses }}"
-                        wire:click.prevent="nextPage('{{ $pageName }}')">
+                        wire:click.prevent="nextPage('{{ $pageName }}')" x-on:click="toTop()">
                         {{ __('ui::ui.next') }} <x-lucide-arrow-right class="size-5" />
                     </a>
                 @else
@@ -47,7 +55,7 @@
                     @else
                         <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('ui::ui.previous') }}"
                             class="{{ $linkClasses }} {{ $groupClasses }} rounded-r-none"
-                            wire:click.prevent="previousPage('{{ $pageName }}')">
+                            wire:click.prevent="previousPage('{{ $pageName }}')" x-on:click="toTop()">
                             <x-lucide-arrow-left class="size-5" />
                         </a>
                     @endif
@@ -66,7 +74,7 @@
                                 @else
                                     <a href="{{ $url }}" class="{{ $linkClasses }} {{ $groupClasses }} rounded-none"
                                         wire:key="paginator-{{ $pageName }}-page-{{ $page }}"
-                                        wire:click.prevent="gotoPage({{ $page }}, '{{ $pageName }}')">{{ $page }}</a>
+                                        wire:click.prevent="gotoPage({{ $page }}, '{{ $pageName }}')" x-on:click="toTop()">{{ $page }}</a>
                                 @endif
                             @endforeach
                         @endif
@@ -75,7 +83,7 @@
                     @if ($paginator->hasMorePages())
                         <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('ui::ui.next') }}"
                             class="{{ $linkClasses }} {{ $groupClasses }} rounded-l-none"
-                            wire:click.prevent="nextPage('{{ $pageName }}')">
+                            wire:click.prevent="nextPage('{{ $pageName }}')" x-on:click="toTop()">
                             <x-lucide-arrow-right class="size-5" />
                         </a>
                     @else
